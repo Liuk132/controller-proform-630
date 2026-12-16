@@ -1,0 +1,1076 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Controller ProForm 630</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: cruscotto da palestra. Testata compatta, tab a segmenti, lista a schede con profilo a zone;
+   in corsa la pagina diventa un pannello a tutto schermo con countdown da tabellone e metriche in tessere. */
+:root {
+  --bg: #eceff2; --surface: #ffffff; --surface-2: #f5f7f9; --line: #d7dde3; --ink: #12181e; --muted: #5d6874;
+  --accent: #e8a21a; --accent-ink: #1a1405; --accent-soft: #fbefd3; --stop: #d4473b; --on-stop: #ffffff;
+  --incl: #6f5df0; --done: #12181e; --stage: #11161b; --stage-ink: #f3f5f7; --stage-soft: rgba(255,255,255,.08); --stage-line: rgba(255,255,255,.22);
+  --z1: #7d93ab; --z2: #2ba6a0; --z3: #e8a21a; --z4: #ee7b2d; --z5: #d9415f;
+  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow: 0 1px 2px rgba(18,24,30,.06), 0 4px 16px rgba(18,24,30,.06);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1216; --surface: #161c22; --surface-2: #1c232a; --line: #29323b; --ink: #eef2f5; --muted: #8e9aa6;
+  --accent: #f2b33d; --accent-ink: #1a1405; --accent-soft: #3a2e14; --stop: #e5574b; --on-stop: #ffffff;
+  --incl: #a397ff; --done: #000000; --stage: #0a0d10; --stage-ink: #f3f5f7; --stage-soft: rgba(255,255,255,.07); --stage-line: rgba(255,255,255,.2);
+  --z1: #8ea3ba; --z2: #3cc2bb; --z3: #f2b33d; --z4: #f58a3f; --z5: #ef5a78;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1216; --surface: #161c22; --surface-2: #1c232a; --line: #29323b; --ink: #eef2f5; --muted: #8e9aa6;
+  --accent: #f2b33d; --accent-ink: #1a1405; --accent-soft: #3a2e14; --stop: #e5574b; --on-stop: #ffffff;
+  --incl: #a397ff; --done: #000000; --stage: #0a0d10; --stage-ink: #f3f5f7; --stage-soft: rgba(255,255,255,.07); --stage-line: rgba(255,255,255,.2);
+  --z1: #8ea3ba; --z2: #3cc2bb; --z3: #f2b33d; --z4: #f58a3f; --z5: #ef5a78;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark }
+
+* { box-sizing: border-box; }
+html, body { background: var(--bg); }
+body { margin: 0 auto; max-width: 1000px; font: 15px/1.45 var(--f-body); color: var(--ink);
+  padding-block: 18px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-family: var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* testata */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mark { width: 44px; height: 44px; border-radius: 12px; background: var(--ink); color: var(--bg); display: grid; place-items: center;
+  font: 700 17px/1 var(--f-display); letter-spacing: .02em; flex: none; }
+.brand h1 { font: 700 24px/1.05 var(--f-display); letter-spacing: .01em; margin: 0; text-transform: uppercase; text-wrap: balance; }
+.brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.status.on .dot { background: var(--z2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--z2) 25%, transparent); }
+
+/* tab */
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface-2); border: 1px solid var(--line);
+  padding: 4px; border-radius: 14px; margin-bottom: 18px; }
+.tabs button { border: 0; background: transparent; min-height: 42px; border-radius: 10px; color: var(--muted); font-weight: 600; gap: 8px; }
+.tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 9%, var(--surface)); color: var(--ink); box-shadow: var(--shadow); }
+
+/* elementi base */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+h2 { font: 700 20px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; margin: 0; }
+.eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+button { font: inherit; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  min-height: 44px; cursor: pointer; transition: transform .08s, background .15s; }
+button:hover { background: var(--surface-2); }
+button:active { transform: scale(0.97); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.btn-stop { background: var(--stop); border-color: var(--stop); color: var(--on-stop); }
+.btn-stop:hover { background: color-mix(in srgb, var(--stop) 88%, var(--ink)); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-sm { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+.btn-icon { width: 38px; min-height: 38px; padding: 0; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btns > button { flex: 1; }
+input[type="number"], input[type="text"] { font: inherit; font-weight: 500; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); color: var(--ink); min-width: 0; width: 100%; }
+input[type="range"] { width: 100%; height: 34px; -webkit-appearance: none; appearance: none; background: transparent; margin: 2px 0 10px; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--line); border-radius: 3px; }
+input[type="range"]::-moz-range-track { height: 6px; background: var(--line); border-radius: 3px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); margin-top: -10px; border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); }
+.hint { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.note { font-size: 13px; color: var(--stop); margin: 0 0 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.chip .num { font-size: 15px; }
+.zdot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+/* profilo */
+.profile { width: 100%; display: block; border-radius: 10px; background: var(--surface-2); }
+.profile.sm { height: 64px; }
+.profile.lg { height: 120px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .ln { width: 14px; height: 0; border-top: 2px dashed var(--incl); }
+
+/* lista */
+.wlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.witem { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 12px; background: var(--surface); min-width: 0; }
+.witem .name { font: 700 20px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; margin: 0; overflow-wrap: anywhere; }
+.witem .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.witem .acts { display: flex; gap: 6px; align-items: center; }
+.witem .acts .btn-primary { flex: 1; }
+.empty { text-align: center; padding: 36px 12px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 16px; }
+.empty b { color: var(--ink); }
+
+/* editor */
+.ed-head { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+.ed-name { font: 700 24px/1.1 var(--f-display) !important; text-transform: uppercase; letter-spacing: .02em; padding: 10px 12px !important; }
+.segs { display: grid; gap: 8px; }
+.seg { display: grid; grid-template-columns: 28px 1.3fr .8fr .7fr .8fr .7fr auto; gap: 8px; align-items: end;
+  padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.seg .idx { align-self: center; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+  font: 700 15px/1 var(--f-display); color: var(--accent-ink); }
+.seg .f { display: grid; gap: 4px; min-width: 0; }
+.seg .f span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.seg input { background: var(--surface); }
+.seg .ops { display: flex; gap: 2px; }
+@media (max-width: 640px) {
+  .seg { grid-template-columns: repeat(4, 1fr); }
+  .seg .idx { grid-row: 1; }
+  .seg .f.name { grid-column: 2 / -1; }
+  .seg .ops { grid-column: 1 / -1; justify-content: flex-end; }
+}
+.ed-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.repeat { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 6px 12px; }
+.repeat input { width: 58px; text-align: center; padding: 6px; }
+.ed-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.ed-foot button { min-width: 140px; }
+
+/* corsa: tutto in uno schermo (iPad mini verticale e orizzontale) */
+body.running-mode { padding-block: 10px 10px; }
+body.running-mode .top, body.running-mode .tabs, body.running-mode #audio-card { display: none; }
+.run-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.run-head h2 { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-head-r { display: flex; align-items: center; gap: 6px; flex: none; }
+.pill { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border-radius: 999px; padding: 5px 12px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.live { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pill.paused { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.effort { display: flex; flex-direction: column; align-items: stretch; gap: 6px; flex: none; background: var(--stage-soft); border-radius: 16px; padding: 6px; }
+.effort button { width: 64px; min-height: 48px; padding: 0; font-size: 26px; border-radius: 12px; background: transparent; color: var(--stage-ink); border-color: var(--stage-line); }
+.effort button:hover { background: var(--stage-soft); }
+.effort .ev { display: grid; text-align: center; line-height: 1; padding: 2px 0; }
+.effort .ev .num { font-size: 26px; font-weight: 700; color: var(--stage-ink); }
+.effort .ev small { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-top: 3px; }
+.effort.up .ev .num { color: var(--z4); }
+.effort.down .ev .num { color: var(--z2); }
+@media (max-width: 560px) {
+  .run-head { flex-wrap: wrap; }
+  .run-head > div:first-child { flex: 1 1 100%; }
+  .run-head-r { width: 100%; justify-content: space-between; }
+}
+.run-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+.stage { border-radius: 18px; padding: 16px; background: var(--stage); color: var(--stage-ink); border: 1px solid var(--line);
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 12px; min-width: 0; }
+.stage .seglabel { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; opacity: .9; min-width: 0; }
+.stage .seglabel span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage .seglabel .zdot { width: 12px; height: 12px; }
+.stage .cd { align-self: center; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.countdown { color: var(--accent); font: 700 clamp(72px, min(17vw, 15vh), 150px)/0.9 var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.countsub { font-size: 12px; opacity: .65; margin-top: 2px; text-transform: uppercase; letter-spacing: .08em; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tile { border-radius: 14px; padding: 10px 12px; background: var(--stage-soft); min-width: 0; }
+.tile .v { font: 700 clamp(30px, min(6vw, 5.2vh), 50px)/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tile .u { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin-top: 2px; }
+.adj { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.adj .grp { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-radius: 14px; padding: 6px; background: var(--stage-soft); }
+.adj .grp span { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.adj button { background: transparent; color: inherit; border-color: var(--stage-line); min-height: 50px; width: 58px; padding: 0; font-size: 24px; }
+.adj button:hover { background: var(--stage-soft); }
+.side { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.stat .v { font: 700 clamp(26px, min(5vw, 4.4vh), 40px)/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.stat .u { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 2px; }
+.run-prof { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 6px; }
+.profile.run { height: clamp(56px, 9vh, 100px); }
+.run-prof .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.run-prof .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .25s linear; }
+.meta-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.run-up { display: grid; gap: 6px; }
+.run-up .it { display: grid; grid-template-columns: auto 10px 1fr auto; gap: 8px; align-items: center; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: 14px; min-width: 0; }
+.run-up .it .w { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.run-up .it .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-up .it .m { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.transport { display: grid; grid-template-columns: 1fr 2.2fr 1fr 1fr; gap: 8px; }
+.transport .go { min-height: 62px; font-size: 19px; border-radius: 16px; }
+.transport .sk { min-height: 62px; border-radius: 16px; }
+.transport svg.i { width: 22px; height: 22px; }
+@media (max-width: 900px) {
+  .run-grid { grid-template-columns: 1fr; }
+  .side { display: contents; }
+  .stage { order: 1; } .stats { order: 2; } .run-prof { order: 3; } .run-up { order: 4; } .transport { order: 5; } .run-hint { order: 6; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage { grid-template-rows: auto auto auto auto; }
+}
+@media (max-width: 560px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage { order: 1; } .transport { order: 2; } .stats { order: 3; } .run-prof { order: 4; } .run-up { order: 5; }
+  .run-up .it { grid-template-columns: 10px 1fr; }
+  .run-up .it .w { display: none; }
+  .run-up .it .m { grid-column: 2; white-space: normal; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .countdown { font-size: 64px; }
+  .stage { padding: 12px; gap: 8px; }
+}
+
+@media (max-width: 420px) {
+  .brand p { display: none; }
+  .brand h1 { font-size: 21px; }
+  .mark { width: 38px; height: 38px; font-size: 15px; }
+  .card { padding: 14px; border-radius: 16px; }
+  .tabs button { font-size: 14px; gap: 5px; padding: 6px; }
+  .stage { padding: 12px; gap: 10px; }
+  .tile { padding: 8px 10px; }
+  .adj button { width: 40px; min-height: 42px; }
+  .adj .grp span { font-size: 10px; letter-spacing: .03em; }
+  .tile .v { font-size: 30px; }
+  .tile .u { font-size: 10px; }
+  .ed-foot button { flex: 1; min-width: 0; }
+}
+/* cartelle */
+.folders { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.folders button { min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 14px; gap: 6px; }
+.folders button .cnt { font-size: 12px; color: var(--muted); font-weight: 700; }
+.folders button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.folders button[aria-pressed="true"] .cnt { color: inherit; opacity: .7; }
+.finline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.finline input { width: min(100%, 240px); }
+.fhead { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.fhead h3 { font: 700 19px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .04em; margin: 0; display: flex; align-items: center; gap: 8px; }
+.fprog { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fprog .bar { width: 110px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fprog .bar > div { height: 100%; background: var(--z2); }
+.ed-folder { display: grid; gap: 4px; }
+.ed-folder select { font: inherit; font-weight: 500; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); }
+/* allenamento già fatto */
+.witem.done { border-color: color-mix(in srgb, var(--z2) 65%, var(--line)); background: color-mix(in srgb, var(--z2) 10%, var(--surface)); }
+.witem.started { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.wstatus { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; width: fit-content; }
+.wstatus svg.i { width: 15px; height: 15px; stroke-width: 3; }
+.wstatus.done { background: var(--z2); color: #06201e; }
+.wstatus.started { background: var(--accent-soft); color: var(--ink); }
+
+/* storico */
+.hstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.hstats .v small { font: 600 14px var(--f-body); color: var(--muted); }
+.hs-m { font-size: 12px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.hlist { display: grid; gap: 8px; }
+.hitem { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line);
+  border-radius: 14px; padding: 10px 12px; background: var(--surface); min-width: 0; }
+.hdate { display: grid; text-align: center; background: var(--surface-2); border-radius: 10px; padding: 7px 0; line-height: 1; }
+.hdate .num { font-size: 26px; font-weight: 700; }
+.hdate small { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.hmain { min-width: 0; display: grid; gap: 5px; }
+.hname { font: 700 18px/1.1 var(--f-display); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.hwhen { font-size: 13px; color: var(--muted); }
+.hmain .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hside { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+@media (max-width: 560px) {
+  .hstats .v { font-size: 22px; }
+  .hitem { grid-template-columns: 46px 1fr; }
+  .hside { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+}
+@media (max-width: 420px) { .tabs button svg { display: none; } .tabs button { font-size: 13px; } }
+
+/* manuale e test */
+.ctl-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.big-read { font: 700 40px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.big-read small { font: 600 14px var(--f-body); color: var(--muted); margin-left: 4px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin: 4px 0 12px; }
+.quick button { display: grid; gap: 0; min-height: 58px; padding: 6px 4px; border-radius: 12px; }
+.quick button .num { font-size: 22px; line-height: 1; }
+.quick button small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.quick button.cur { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.quick button.cur small { color: var(--accent-ink); }
+.nudge { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.nudge button { min-height: 50px; font-family: var(--f-display); font-size: 18px; }
+.manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 640px) { .manual-grid { grid-template-columns: 1fr; } }
+.raw { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.raw label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+#log { font: 12px/1.6 ui-monospace, Menlo, monospace; color: var(--muted); background: var(--surface-2); border-radius: 10px;
+  padding: 10px; height: 150px; overflow-y: auto; white-space: pre-wrap; margin-top: 10px; }
+summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { button, .prog .bar > div { transition: none; } button:active { transform: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l3-8 4 16 4-12 2 4h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h4v16H7zM14 4h4v16h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8zM5 19V5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">630</div>
+    <div><h1>Controller ProForm 630</h1><p>Comandi iFit via audio · velocità e passo in km, inclinazione</p></div>
+  </div>
+  <div class="status" id="audio-status"><span class="dot"></span><span id="audio-status-t">Audio in attesa</span></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-workouts" aria-selected="true" data-view="workouts"><svg class="i"><use href="#i-list"/></svg>Allenamenti</button>
+  <button role="tab" id="tab-history" aria-selected="false" data-view="history"><svg class="i"><use href="#i-clock"/></svg>Storico</button>
+  <button role="tab" id="tab-manual" aria-selected="false" data-view="manual"><svg class="i"><use href="#i-sliders"/></svg>Manuale</button>
+  <button role="tab" id="tab-test" aria-selected="false" data-view="test"><svg class="i"><use href="#i-wave"/></svg>Test</button>
+</nav>
+
+<!-- ================= ALLENAMENTI ================= -->
+<section id="view-workouts">
+  <div id="list-panel">
+    <div class="card">
+      <div class="card-h">
+        <div><div class="eyebrow">Libreria · sincronizzata</div><h2>I tuoi allenamenti</h2></div>
+        <button class="btn-primary" id="new-btn"><svg class="i"><use href="#i-plus"/></svg>Nuovo allenamento</button>
+      </div>
+      <p class="note" id="db-note" hidden></p>
+      <div class="folders" id="folders" role="toolbar" aria-label="Cartelle"></div>
+      <div class="finline" id="folder-tools" hidden></div>
+      <div class="wlist" id="wlist"><div class="empty">Caricamento allenamenti…</div></div>
+      <div class="legend" id="zone-legend"></div>
+    </div>
+  </div>
+
+  <div id="editor-panel" hidden>
+    <div class="card">
+      <div class="card-h">
+        <div><div class="eyebrow" id="editor-title">Nuovo allenamento</div></div>
+        <button class="btn-ghost btn-sm" id="ed-cancel-top"><svg class="i"><use href="#i-back"/></svg>Libreria</button>
+      </div>
+      <div class="ed-head">
+        <input type="text" class="ed-name" id="ed-name" placeholder="Nome allenamento" maxlength="60" aria-label="Nome allenamento">
+        <label class="ed-folder"><span class="eyebrow">Cartella</span><select id="ed-folder"></select></label>
+        <svg class="profile lg" id="ed-profile" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="Profilo allenamento"></svg>
+        <div class="btns" id="ed-summary" style="gap:6px"></div>
+      </div>
+      <div class="segs" id="ed-segs"></div>
+      <div class="ed-tools">
+        <button class="btn-sm" id="add-seg"><svg class="i"><use href="#i-plus"/></svg>Segmento</button>
+        <div class="repeat"><svg class="i"><use href="#i-repeat"/></svg>Ripeti gli ultimi
+          <input type="number" id="rep-n" value="2" min="1" max="20" aria-label="Numero di segmenti"> segmenti
+          <input type="number" id="rep-x" value="3" min="1" max="30" aria-label="Volte"> volte
+          <button class="btn-sm" id="rep-btn">Applica</button>
+        </div>
+      </div>
+      <p class="hint">Durata come <b>m:ss</b> (1:30) o in minuti (5). Velocità 0,8–16 km/h oppure passo in <b>min/km</b> (6:15): i due campi si aggiornano a vicenda. Inclinazione 0,5–10%.</p>
+      <p class="note" id="ed-err" hidden style="margin-top:12px"></p>
+      <div class="ed-foot">
+        <button class="btn-ghost" id="ed-cancel">Annulla</button>
+        <button class="btn-primary" id="ed-save">Salva allenamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="run-panel" hidden>
+    <div class="run-head">
+      <div style="min-width:0"><div class="eyebrow">In esecuzione</div><h2 id="run-title"></h2></div>
+      <div class="run-head-r">
+        <span class="pill" id="run-state">Pronto</span>
+        <button class="btn-ghost btn-sm" id="run-back"><svg class="i"><use href="#i-back"/></svg>Esci</button>
+      </div>
+    </div>
+    <div class="run-grid">
+      <div class="stage">
+        <div class="seglabel"><span class="zdot" id="run-zdot"></span><span id="run-seglabel">—</span></div>
+        <div class="cd">
+          <div style="min-width:0"><div class="countdown" id="run-segleft">0:00</div><div class="countsub">fine segmento</div></div>
+          <div class="effort" id="run-effort" title="Intensità della sessione: scala tutte le velocità dell'allenamento">
+            <button data-eff="5" aria-label="Aumenta intensità del 5%">+</button>
+            <div class="ev"><span class="num" id="run-eff">100%</span><small>intensità</small></div>
+            <button data-eff="-5" aria-label="Riduci intensità del 5%">−</button>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="v" id="run-kmh">—</div><div class="u">km/h</div></div>
+          <div class="tile"><div class="v" id="run-pace">—</div><div class="u">min/km</div></div>
+          <div class="tile"><div class="v" id="run-incl">—</div><div class="u">% pendenza</div></div>
+        </div>
+        <div class="adj">
+          <div class="grp"><button data-adj="kmh:-0.5" aria-label="Velocità meno 0,5">−</button><span>Velocità</span><button data-adj="kmh:0.5" aria-label="Velocità più 0,5">+</button></div>
+          <div class="grp"><button data-adj="incl:-0.5" aria-label="Inclinazione meno 0,5">−</button><span>Pendenza</span><button data-adj="incl:0.5" aria-label="Inclinazione più 0,5">+</button></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="stats">
+          <div class="stat"><div class="v" id="run-time">0:00</div><div class="u">Tempo</div></div>
+          <div class="stat"><div class="v" id="run-dist">0,00</div><div class="u">km percorsi</div></div>
+          <div class="stat"><div class="v" id="run-left">0:00</div><div class="u">Rimanente</div></div>
+          <div class="stat"><div class="v" id="run-avg">—</div><div class="u">Passo medio</div></div>
+        </div>
+        <div class="run-prof">
+          <svg class="profile run" id="run-profile" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="Profilo con posizione attuale"></svg>
+          <div class="bar"><div id="run-bar"></div></div>
+          <div class="meta-row"><span id="run-elapsed">0:00</span><span id="run-dist-tot">— km previsti</span><span id="run-total">0:00</span></div>
+        </div>
+        <div class="run-up" id="run-next"></div>
+        <div class="transport">
+          <button class="sk" id="run-prev" aria-label="Segmento precedente"><svg class="i"><use href="#i-prev"/></svg></button>
+          <button class="btn-primary go" id="run-start"><svg class="i"><use href="#i-play"/></svg><span>Avvia</span></button>
+          <button class="sk" id="run-skip" aria-label="Segmento successivo"><svg class="i"><use href="#i-next"/></svg></button>
+          <button class="btn-stop sk" id="run-stop" aria-label="Stop nastro"><svg class="i"><use href="#i-stop"/></svg></button>
+        </div>
+        <p class="hint run-hint" id="run-hint" style="margin:0">Prima di avviare: nastro acceso e tasto iFit premuto. Tieni la pagina in primo piano: con lo schermo bloccato i comandi non partono. Le regolazioni ± valgono fino al segmento successivo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORICO ================= -->
+<section id="view-history" hidden>
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow">Registro · sincronizzato</div><h2>Allenamenti fatti</h2></div></div>
+    <div class="hstats" id="h-stats"></div>
+    <div class="hlist" id="h-list"><div class="empty">Caricamento…</div></div>
+    <p class="hint">Ogni sessione di almeno 1 minuto si registra da sola: viene salvata ogni minuto mentre corri e alla fine, quando premi Stop o esci.</p>
+  </div>
+</section>
+
+<!-- ================= MANUALE ================= -->
+<section id="view-manual" hidden>
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow">Controllo diretto</div><h2>Manuale</h2></div>
+      <span class="chip" id="m-sent">Nessun comando inviato</span></div>
+    <div class="manual-grid">
+      <div>
+        <div class="ctl-row"><span class="eyebrow">Velocità</span><span class="big-read" id="m-speed-read">8,0<small>km/h</small></span></div>
+        <input type="range" id="m-speed" min="0.8" max="16" step="0.1" value="8.0" aria-label="Velocità">
+        <div class="hint" id="m-speed-out" style="margin:0"></div>
+      </div>
+      <div>
+        <div class="ctl-row"><span class="eyebrow">Inclinazione</span><span class="big-read" id="m-incl-out">1,0<small>%</small></span></div>
+        <input type="range" id="m-incl" min="0.5" max="10" step="0.5" value="1.0" aria-label="Inclinazione">
+      </div>
+    </div>
+    <details style="margin-top:14px"><summary>Valori rapidi (un tocco invia subito)</summary>
+    <div style="margin-top:12px">
+    <div class="eyebrow" style="margin-bottom:6px">Velocità rapida · un tocco invia subito</div>
+    <div class="quick" id="q-speed"></div>
+    <div class="nudge">
+      <button data-nudge="kmh:-0.5">−0,5</button><button data-nudge="kmh:-0.1">−0,1</button>
+      <button data-nudge="kmh:0.1">+0,1</button><button data-nudge="kmh:0.5">+0,5</button>
+    </div>
+    <div class="eyebrow" style="margin-bottom:6px">Pendenza rapida</div>
+    <div class="quick" id="q-incl"></div>
+    </div></details>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn-primary" id="m-send"><svg class="i"><use href="#i-play"/></svg>Invia valori</button>
+      <button id="m-pause"><svg class="i"><use href="#i-pause"/></svg>Pausa</button>
+      <button class="btn-stop" id="m-stop"><svg class="i"><use href="#i-stop"/></svg>Stop</button>
+    </div>
+    <p class="hint">Pausa: velocità 24,8, il nastro si ferma e riparte con un nuovo comando. Stop: 25,2/25,2, poi va ripremuto il tasto iFit.</p>
+  </div>
+</section>
+
+<!-- ================= TEST ================= -->
+<section id="view-test" hidden>
+  <div class="card">
+    <div class="card-h"><div><div class="eyebrow">Diagnostica</div><h2>Byte grezzi</h2></div></div>
+    <div class="raw">
+      <label>Velocità (mph × 10)<input type="number" id="raw-speed" value="50" min="0" max="255"></label>
+      <label>Inclinazione (% × 10)<input type="number" id="raw-incl" value="10" min="0" max="255"></label>
+    </div>
+    <div class="presets">
+      <button class="btn-sm preset" data-s="50" data-i="10">50 / 10</button>
+      <button class="btn-sm preset" data-s="50" data-i="5">50 / 5</button>
+      <button class="btn-sm preset" data-s="50" data-i="0">50 / 0</button>
+      <button class="btn-sm preset" data-s="80" data-i="20">80 / 20</button>
+    </div>
+    <button class="btn-primary" id="raw-send" style="width:100%">Invia byte grezzi</button>
+  </div>
+</section>
+
+<div class="card" id="audio-card">
+  <div class="ctl-row"><span class="eyebrow">Volume uscita</span><span class="chip"><span class="num" id="vol-out">100%</span></span></div>
+  <input type="range" id="volume" min="1" max="100" value="100" aria-label="Volume">
+  <details><summary>Log comandi inviati</summary><div id="log"></div></details>
+</div>
+
+<script>
+"use strict";
+// =====================================================================
+// Protocollo iFit audio (verificato sul ProForm 630 con iPad):
+// Web Audio 44100 Hz, tono 2000 Hz, 88 campioni per bit; byte = "0","1" + 8 bit LSB-first;
+// frame = velocità (mph×10), inclinazione (%×10), checksum; 16 zeri, frame, 10 zeri, frame, 16 zeri.
+// =====================================================================
+const SAMPLE_RATE = 44100, BIT_SAMPLES = 88, TONE_HZ = 2000;
+const PAUSE_RAW = 248, STOP_RAW = 252, KMH_PER_MPH = 1.609344;
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt1 = (n) => n.toFixed(1).replace(".", ",");
+const fmtTime = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`; };
+const paceText = (kmh) => { if (!(kmh > 0)) return "—"; const t = Math.round(3600 / kmh); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+function parsePace(t) {
+  t = String(t).trim().replace(",", ".").replace("'", ":");
+  if (!t) return 0;
+  let min;
+  if (t.includes(":")) { const [m, sec] = t.split(":"); min = (Number(m) || 0) + (Number(sec) || 0) / 60; }
+  else min = Number(t) || 0;
+  return min > 0 ? 60 / min : 0;
+}
+const icon = (id) => `<svg class="i"><use href="#i-${id}"/></svg>`;
+
+// zone di intensità per colore
+const ZONES = [{ max: 6.5, v: "--z1", n: "Camminata" }, { max: 8.5, v: "--z2", n: "Facile" }, { max: 10.5, v: "--z3", n: "Medio" },
+  { max: 12.5, v: "--z4", n: "Veloce" }, { max: 99, v: "--z5", n: "Sprint" }];
+const zoneOf = (kmh) => ZONES.find((z) => kmh < z.max) || ZONES[ZONES.length - 1];
+$("zone-legend").innerHTML = ZONES.map((z, k) => `<span><i class="zdot" style="background:var(${z.v})"></i>${z.n}${k === 0 ? " &lt;6,5" : k === 4 ? " &gt;12,5" : ""}</span>`).join("")
+  + `<span><i class="ln"></i>Inclinazione</span>`;
+
+function log(msg) {
+  const el = $("log");
+  el.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+  el.scrollTop = el.scrollHeight;
+}
+
+let audioCtx = null, busyUntil = 0;
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: SAMPLE_RATE });
+  return audioCtx;
+}
+function bitsForValue(v) { const r = [0, 1]; for (let i = 0; i < 8; i++) r.push((v >> i) & 1); return r; }
+function generatePcm(s, i) {
+  const frame = [...bitsForValue(s), ...bitsForValue(i), ...bitsForValue(s + i)];
+  const bits = [...Array(16).fill(0), ...frame, ...Array(10).fill(0), ...frame, ...Array(16).fill(0)];
+  const out = new Float32Array(bits.length * BIT_SAMPLES);
+  bits.forEach((b, k) => { if (b) for (let j = 0; j < BIT_SAMPLES; j++) out[k * BIT_SAMPLES + j] = Math.sin(2 * Math.PI * TONE_HZ * (j / SAMPLE_RATE)); });
+  return out;
+}
+async function playRaw(s, i) {
+  s = clamp(Math.round(s), 0, 255); i = clamp(Math.round(i), 0, 255);
+  const ctx = getCtx();
+  if (ctx.state !== "running") await ctx.resume();
+  const pcm = generatePcm(s, i);
+  const buf = ctx.createBuffer(1, pcm.length, ctx.sampleRate);
+  buf.getChannelData(0).set(pcm);
+  const gain = ctx.createGain(); gain.gain.value = Number($("volume").value) / 100;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain).connect(ctx.destination);
+  const at = Math.max(ctx.currentTime + 0.02, busyUntil);   // mai due comandi sovrapposti
+  src.start(at); busyUntil = at + buf.duration + 0.05;
+  $("audio-status").classList.add("on"); $("audio-status-t").textContent = `Ultimo comando ${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`;
+  log(`velocità=${s} inclinazione=${i} checksum=${(s + i) & 255}`);
+}
+const kmhToRaw = (kmh) => clamp(Math.round(clamp(kmh, 0.8, 16) / KMH_PER_MPH * 10), 5, 100);
+const inclToRaw = (p) => clamp(Math.round(clamp(p, 0.5, 10) * 10), 5, 100);
+const sendKmh = (kmh, incl) => playRaw(kmhToRaw(kmh), inclToRaw(incl));
+
+// ---------------- tab ----------------
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  ["workouts", "history", "manual", "test"].forEach((v) => { $("view-" + v).hidden = v !== b.dataset.view; });
+}));
+$("volume").addEventListener("input", (e) => { $("vol-out").textContent = e.target.value + "%"; });
+
+// ---------------- manuale / test ----------------
+function updManual() {
+  const k = Number($("m-speed").value), raw = kmhToRaw(k);
+  $("m-speed-read").innerHTML = `${fmt1(k)}<small>km/h</small>`;
+  $("m-speed-out").textContent = `Passo ${paceText(k)} min/km · inviato come ${fmt1(raw / 10)} mph`;
+  $("m-incl-out").innerHTML = `${fmt1(Number($("m-incl").value))}<small>%</small>`;
+}
+$("m-speed").addEventListener("input", updManual); $("m-incl").addEventListener("input", updManual); updManual();
+const Q_SPEED = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const Q_INCL = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10];
+$("q-speed").innerHTML = Q_SPEED.map((v) => `<button data-q="kmh" data-v="${v}"><span class="num">${v}</span><small>${paceText(v)}/km</small></button>`).join("");
+$("q-incl").innerHTML = Q_INCL.map((v) => `<button data-q="incl" data-v="${v}"><span class="num">${fmt1(v)}</span><small>%</small></button>`).join("");
+let mSendT = null;
+function manualSend(now) {
+  clearTimeout(mSendT);
+  const go = () => {
+    const k = Number($("m-speed").value), i = Number($("m-incl").value);
+    sendKmh(k, i);
+    $("m-sent").textContent = `Inviato ${fmt1(k)} km/h · ${fmt1(i)}%`;
+    document.querySelectorAll("[data-q]").forEach((b) => b.classList.toggle("cur",
+      Math.abs(Number(b.dataset.v) - (b.dataset.q === "kmh" ? k : i)) < 0.01));
+  };
+  if (now) go(); else mSendT = setTimeout(go, 350);   // tocchi ravvicinati: un solo comando
+}
+document.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
+  $(b.dataset.q === "kmh" ? "m-speed" : "m-incl").value = b.dataset.v; updManual(); manualSend(true);
+}));
+document.querySelectorAll("[data-nudge]").forEach((b) => b.addEventListener("click", () => {
+  const sl = $("m-speed"); sl.value = clamp(Math.round((Number(sl.value) + Number(b.dataset.nudge.split(":")[1])) * 10) / 10, 0.8, 16);
+  updManual(); manualSend(false);
+}));
+$("m-send").addEventListener("click", () => manualSend(true));
+$("m-pause").addEventListener("click", () => playRaw(PAUSE_RAW, inclToRaw(Number($("m-incl").value))));
+$("m-stop").addEventListener("click", () => playRaw(STOP_RAW, STOP_RAW));
+document.querySelectorAll(".preset").forEach((b) => b.addEventListener("click", () => { $("raw-speed").value = b.dataset.s; $("raw-incl").value = b.dataset.i; }));
+$("raw-send").addEventListener("click", () => playRaw(Number($("raw-speed").value), Number($("raw-incl").value)));
+
+// ---------------- profilo SVG ----------------
+function drawProfile(svg, segs, cursorSec) {
+  const total = segs.reduce((a, s) => a + s.sec, 0);
+  if (!total) { svg.innerHTML = ""; return; }
+  const W = 600, H = 120, maxK = Math.max(8, ...segs.map((s) => s.kmh)), maxI = Math.max(5, ...segs.map((s) => s.incl));
+  let x = 0, bars = "", line = "";
+  segs.forEach((s) => {
+    const w = s.sec / total * W, h = Math.max(6, s.kmh / maxK * (H - 16));
+    bars += `<rect x="${x.toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(0.5, w - 1.5).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(${zoneOf(s.kmh).v})"/>`;
+    const y = H - 6 - s.incl / maxI * (H - 24);
+    line += `${line ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)} L${(x + w).toFixed(1)},${y.toFixed(1)} `;
+    x += w;
+  });
+  let cur = "";
+  if (cursorSec != null) {
+    const cx = clamp(cursorSec / total * W, 0, W);
+    cur = `<rect x="0" y="0" width="${cx.toFixed(1)}" height="${H}" fill="var(--done)" opacity=".28"/>`
+        + `<line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="var(--ink)" stroke-width="3"/>`;
+  }
+  svg.innerHTML = bars + `<path d="${line}" fill="none" stroke="var(--incl)" stroke-width="2.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>` + cur;
+}
+function stats(segs) {
+  const sec = segs.reduce((a, s) => a + s.sec, 0), km = segs.reduce((a, s) => a + s.kmh * s.sec / 3600, 0);
+  return { sec, km, avg: sec ? km / (sec / 3600) : 0, maxK: segs.length ? Math.max(...segs.map((s) => s.kmh)) : 0 };
+}
+const chips = (segs) => { const st = stats(segs);
+  return `<span class="chip"><span class="num">${fmtTime(st.sec)}</span></span><span class="chip"><span class="num">${fmt1(st.km)}</span> km</span>`
+    + `<span class="chip"><span class="num">${paceText(st.avg)}</span> /km medio</span><span class="chip">max <span class="num">${fmt1(st.maxK)}</span> km/h</span>`; };
+
+// ---------------- dati (db condiviso tra dispositivi) ----------------
+let db = null, workouts = [], loaded = false, sessions = [], folders = [], curFolder = "all", folderEdit = null, toolsKey = "";
+function folderName(id) { const f = folders.find((x) => x.id === id); return f ? f.name : ""; }
+function doneInfo(wid) {
+  const ss = sessions.filter((s) => s.workoutId === wid), comp = ss.filter((s) => s.completed);
+  return { count: comp.length, last: comp.reduce((a, s) => Math.max(a, s.startedAt), 0), best: ss.reduce((a, s) => Math.max(a, s.progress), 0) };
+}
+const shortDate = (t) => new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+function renderFolders() {
+  const valid = new Set(folders.map((f) => f.id));
+  if (curFolder !== "all" && curFolder !== "none" && !valid.has(curFolder)) { curFolder = "all"; folderEdit = folderEdit === "rename" ? null : folderEdit; }
+  const cnt = (id) => workouts.filter((w) => (valid.has(w.folder) ? w.folder : "") === id).length;
+  const chip = (id, name, n) => `<button data-folder="${esc(id)}" aria-pressed="${curFolder === id}">${id !== "all" ? icon("folder") : ""}${esc(name)} <span class="cnt">${n}</span></button>`;
+  const none = cnt("");
+  $("folders").innerHTML = chip("all", "Tutti", workouts.length) + folders.map((f) => chip(f.id, f.name, cnt(f.id))).join("")
+    + (none ? chip("none", "Senza cartella", none) : "") + `<button class="btn-ghost" data-folder-new>${icon("plus")}Cartella</button>`;
+  const key = (folderEdit || "") + "|" + curFolder;
+  if (key === toolsKey) return;
+  toolsKey = key;
+  const t = $("folder-tools");
+  if (folderEdit) {
+    t.hidden = false;
+    t.innerHTML = `<input type="text" id="folder-name" maxlength="40" placeholder="Nome cartella, es. Gloria" value="${esc(folderEdit === "rename" ? folderName(curFolder) : "")}" aria-label="Nome cartella">
+      <button class="btn-primary btn-sm" data-fact="save">${folderEdit === "rename" ? "Rinomina" : "Crea cartella"}</button><button class="btn-ghost btn-sm" data-fact="cancel">Annulla</button>`;
+  } else if (curFolder !== "all" && curFolder !== "none") {
+    t.hidden = false;
+    t.innerHTML = `<button class="btn-sm" data-fact="rename">${icon("edit")}Rinomina</button><button class="btn-sm" data-fact="del">${icon("trash")}Elimina cartella</button>`;
+  } else { t.hidden = true; t.innerHTML = ""; }
+}
+function card(w) {
+  const di = doneInfo(w.id), st = di.count ? "done" : di.best > 0 ? "started" : "";
+  const badge = di.count ? `<span class="wstatus done">${icon("check")}Fatto${di.count > 1 ? " ×" + di.count : ""} · ${shortDate(di.last)}</span>`
+    : di.best > 0 ? `<span class="wstatus started">Iniziato · ${Math.round(di.best * 100)}%</span>` : "";
+  return `
+    <article class="witem ${st}" data-id="${esc(w.id)}">
+      <h3 class="name">${esc(w.name || "Senza nome")}</h3>${badge}
+      <svg class="profile sm" viewBox="0 0 600 120" preserveAspectRatio="none" data-prof="${esc(w.id)}" aria-hidden="true"></svg>
+      <div class="chips">${chips(w.segments)}</div>
+      <div class="acts">
+        <button class="btn-primary" data-act="run">${icon("play")}Apri</button>
+        <button class="btn-icon" data-act="edit" aria-label="Modifica">${icon("edit")}</button>
+        <button class="btn-icon" data-act="dup" aria-label="Duplica">${icon("copy")}</button>
+        <button class="btn-icon" data-act="del" aria-label="Elimina">${icon("trash")}</button>
+      </div>
+    </article>`;
+}
+function renderList() {
+  renderFolders();
+  const el = $("wlist");
+  if (!loaded && !workouts.length) return;
+  if (!workouts.length && curFolder === "all") {
+    el.innerHTML = `<div class="empty" style="grid-column:1/-1">Nessun allenamento salvato.<br>Tocca <b>Nuovo allenamento</b> per crearne uno: lo ritroverai su PC, smartphone e iPad.</div>`;
+    return;
+  }
+  const valid = new Set(folders.map((f) => f.id)), fid = (w) => valid.has(w.folder) ? w.folder : "";
+  let groups;
+  if (curFolder === "all") {
+    groups = [...folders.map((f) => ({ id: f.id, name: f.name })), { id: "", name: "Senza cartella" }]
+      .map((g) => ({ ...g, items: workouts.filter((w) => fid(w) === g.id) })).filter((g) => g.items.length);
+  } else {
+    const id = curFolder === "none" ? "" : curFolder;
+    groups = [{ id, name: id ? folderName(id) : "Senza cartella", items: workouts.filter((w) => fid(w) === id) }];
+  }
+  el.innerHTML = groups.map((g) => {
+    const done = g.items.filter((w) => doneInfo(w.id).count).length;
+    return `<div class="fhead"><h3>${icon("folder")}${esc(g.name)}</h3>
+      <div class="fprog"><span>${done}/${g.items.length} fatti</span><div class="bar"><div style="width:${g.items.length ? done / g.items.length * 100 : 0}%"></div></div></div></div>`
+      + (g.items.length ? g.items.map(card).join("") : `<div class="empty" style="grid-column:1/-1">Cartella vuota. Tocca <b>Nuovo allenamento</b>: finirà qui.</div>`);
+  }).join("");
+  workouts.forEach((w) => { const s = el.querySelector(`[data-prof="${CSS.escape(w.id)}"]`); if (s) drawProfile(s, w.segments); });
+}
+$("wlist").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const id = b.closest(".witem").dataset.id, w = workouts.find((x) => x.id === id); if (!w) return;
+  const act = b.dataset.act;
+  if (act === "run") openRun(w);
+  else if (act === "edit") openEditor(w);
+  else if (act === "dup") openEditor({ ...w, id: null, name: (w.name || "") + " (copia)" });
+  else if (act === "del") {
+    if (b.dataset.confirm !== "1") {
+      b.dataset.confirm = "1"; b.classList.remove("btn-icon"); b.classList.add("btn-stop", "btn-sm"); b.innerHTML = icon("trash") + "Conferma";
+      setTimeout(() => { if (b.isConnected) { b.dataset.confirm = ""; b.classList.add("btn-icon"); b.classList.remove("btn-stop", "btn-sm"); b.innerHTML = icon("trash"); } }, 4000);
+      return;
+    }
+    try { if (db) await db.collection("workouts").doc(id).delete(); else { workouts = workouts.filter((x) => x.id !== id); renderList(); } }
+    catch (err) { showDbNote("Eliminazione non riuscita: " + (err.message || err.code)); }
+  }
+});
+function showDbNote(t) { $("db-note").textContent = t; $("db-note").hidden = !t; }
+function normalize(id, d) {
+  return { id, name: String(d.name || ""), folder: String(d.folder || ""), updatedAt: d.updatedAt || 0,
+    segments: (Array.isArray(d.segments) ? d.segments : []).map((s) => ({
+      label: String(s.label || ""), sec: clamp(Number(s.sec) || 0, 0, 36000), kmh: clamp(Number(s.kmh) || 0.8, 0.8, 16), incl: clamp(Number(s.incl) || 0.5, 0.5, 10) })) };
+}
+(async () => {
+  const timer = setTimeout(() => { if (!loaded) showDbNote("Gli allenamenti salvati non sono ancora raggiungibili. Riprova tra poco o controlla la connessione."); }, 10000);
+  for (let t = 0; t < 30 && !window.claude; t++) await new Promise((r) => setTimeout(r, 100));
+  try { db = window.claude ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) {
+    clearTimeout(timer); loaded = true;
+    showDbNote("Salvataggio online non disponibile qui: gli allenamenti creati restano solo finché la pagina è aperta.");
+    renderList(); renderHistory(); return;
+  }
+  db.collection("workouts").onSnapshot((snap) => {
+    workouts = snap.docs.map((d) => normalize(d.id, d.data())).sort((a, b) => a.name.localeCompare(b.name, "it"));
+    if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); showDbNote(""); }
+    if (snap.docs.length) loaded = true;
+    renderList();
+    if (run.w) { const fresh = workouts.find((x) => x.id === run.w.id); if (fresh && !run.running) { run.w = fresh; renderRun(); } }
+  }, (err) => { clearTimeout(timer); loaded = true; showDbNote("Errore nel caricare gli allenamenti (" + err.code + ")."); renderList(); });
+  db.collection("sessions").onSnapshot((snap) => {
+    sessions = snap.docs.map((d) => normSession(d.id, d.data()));
+    renderHistory(); renderList();
+  }, (err) => { $("h-list").innerHTML = `<div class="empty">Impossibile caricare lo storico (${esc(err.code)}).</div>`; });
+  db.collection("folders").onSnapshot((snap) => {
+    folders = snap.docs.map((d) => { const x = d.data(); return { id: d.id, name: String(x.name || "Cartella"), createdAt: Number(x.createdAt) || 0 }; })
+      .sort((a, b) => a.name.localeCompare(b.name, "it"));
+    toolsKey = ""; renderList();
+  }, () => {});
+})();
+
+// ---------------- cartelle ----------------
+const wBody = (w, folder) => ({ name: w.name, folder, updatedAt: Date.now(),
+  segments: w.segments.map((s) => ({ label: s.label, sec: s.sec, kmh: s.kmh, incl: s.incl })) });
+$("folders").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.hasAttribute("data-folder-new")) { folderEdit = "new"; renderList(); const i = $("folder-name"); if (i) i.focus(); return; }
+  curFolder = b.dataset.folder; folderEdit = null; renderList();
+});
+async function saveFolder() {
+  const inp = $("folder-name"), name = (inp ? inp.value : "").trim();
+  if (!name) { if (inp) inp.focus(); return; }
+  try {
+    if (folderEdit === "rename") {
+      const f = folders.find((x) => x.id === curFolder);
+      if (db) await db.collection("folders").doc(curFolder).set({ name, createdAt: (f && f.createdAt) || Date.now() });
+      else if (f) f.name = name;
+    } else {
+      const id = "f-" + Date.now().toString(36);
+      if (db) await db.collection("folders").doc(id).set({ name, createdAt: Date.now() });
+      else folders.push({ id, name, createdAt: Date.now() });
+      curFolder = id;
+    }
+    folderEdit = null; toolsKey = ""; renderList();
+  } catch (err) { showDbNote("Salvataggio cartella non riuscito: " + (err.message || err.code)); }
+}
+$("folder-tools").addEventListener("keydown", (e) => {
+  if (e.target.id !== "folder-name") return;
+  if (e.key === "Enter") saveFolder();
+  if (e.key === "Escape") { folderEdit = null; renderList(); }
+});
+$("folder-tools").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-fact]"); if (!b) return;
+  const a = b.dataset.fact;
+  if (a === "cancel") { folderEdit = null; renderList(); return; }
+  if (a === "rename") { folderEdit = "rename"; renderList(); const i = $("folder-name"); if (i) i.focus(); return; }
+  if (a === "save") { saveFolder(); return; }
+  if (a === "del") {
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.classList.add("btn-stop"); b.innerHTML = icon("trash") + "Conferma: gli allenamenti restano, senza cartella"; return; }
+    const id = curFolder, inside = workouts.filter((w) => w.folder === id);
+    try {
+      if (db) { for (const w of inside) await db.collection("workouts").doc(w.id).set(wBody(w, "")); await db.collection("folders").doc(id).delete(); }
+      else { inside.forEach((w) => { w.folder = ""; }); folders = folders.filter((f) => f.id !== id); }
+      curFolder = "all"; toolsKey = ""; renderList();
+    } catch (err) { showDbNote("Eliminazione cartella non riuscita: " + (err.message || err.code)); }
+  }
+});
+
+// ---------------- storico ----------------
+const normSession = (id, d) => ({ id, name: String(d.name || "Allenamento"), workoutId: String(d.workoutId || ""),
+  startedAt: Number(d.startedAt) || 0, movingSec: Number(d.movingSec) || 0, distKm: Number(d.distKm) || 0,
+  progress: Number(d.progress) || 0, completed: !!d.completed, effort: Number(d.effort) || 100 });
+function renderHistory() {
+  const list = [...sessions].sort((a, b) => b.startedAt - a.startedAt);
+  const now = new Date(), wd = (now.getDay() + 6) % 7;
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - wd).getTime();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const agg = (arr) => ({ n: arr.length, km: arr.reduce((a, s) => a + s.distKm, 0), sec: arr.reduce((a, s) => a + s.movingSec, 0) });
+  const groups = [["Questa settimana", agg(list.filter((s) => s.startedAt >= weekStart))], ["Questo mese", agg(list.filter((s) => s.startedAt >= monthStart))], ["Totale", agg(list)]];
+  $("h-stats").innerHTML = groups.map(([l, a]) => `<div class="stat"><div class="u">${l}</div><div class="v">${fmt1(a.km)}<small> km</small></div>
+    <div class="hs-m">${a.n} ${a.n === 1 ? "sessione" : "sessioni"} · ${fmtTime(a.sec)}</div></div>`).join("");
+  const el = $("h-list");
+  if (!list.length) { el.innerHTML = `<div class="empty">Nessun allenamento registrato.<br>Avvia un allenamento: quando finisci, premi Stop o esci, lo trovi qui.</div>`; return; }
+  el.innerHTML = list.map((s) => {
+    const d = new Date(s.startedAt), pace = s.distKm > 0.01 ? paceText(s.distKm / (s.movingSec / 3600)) : "—";
+    return `<div class="hitem" data-id="${esc(s.id)}">
+      <div class="hdate"><span class="num">${d.getDate()}</span><small>${d.toLocaleDateString("it-IT", { month: "short" })}</small></div>
+      <div class="hmain"><div class="hname">${esc(s.name)}</div>
+        <div class="hwhen">${d.toLocaleDateString("it-IT", { weekday: "long", year: "numeric" })} · ore ${d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>
+        <div class="chips"><span class="chip"><span class="num">${fmtTime(s.movingSec)}</span></span>
+          <span class="chip"><span class="num">${s.distKm.toFixed(2).replace(".", ",")}</span> km</span>
+          <span class="chip"><span class="num">${pace}</span> /km</span>
+          ${s.effort !== 100 ? `<span class="chip">intensità <span class="num">${s.effort}%</span></span>` : ""}</div></div>
+      <div class="hside"><span class="pill ${s.completed ? "live" : ""}">${s.completed ? "Completato" : "Parziale " + Math.round(s.progress * 100) + "%"}</span>
+        <button class="btn-icon btn-ghost" data-hdel aria-label="Elimina sessione">${icon("trash")}</button></div>
+    </div>`;
+  }).join("");
+}
+$("h-list").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-hdel]"); if (!b) return;
+  const id = b.closest(".hitem").dataset.id;
+  if (b.dataset.confirm !== "1") {
+    b.dataset.confirm = "1"; b.classList.remove("btn-icon", "btn-ghost"); b.classList.add("btn-stop", "btn-sm"); b.innerHTML = icon("trash") + "Conferma";
+    setTimeout(() => { if (b.isConnected) { b.dataset.confirm = ""; b.classList.add("btn-icon", "btn-ghost"); b.classList.remove("btn-stop", "btn-sm"); b.innerHTML = icon("trash"); } }, 4000);
+    return;
+  }
+  try { if (db) await db.collection("sessions").doc(id).delete(); else { sessions = sessions.filter((x) => x.id !== id); renderHistory(); } }
+  catch (err) { log("Eliminazione non riuscita: " + (err.message || err.code)); }
+});
+let saveChain = Promise.resolve();
+function saveSession(completed) {
+  if (!run.w || run.moving < 60) return;
+  if (!run.sessionId) run.sessionId = "s-" + (run.startedAt || Date.now()) + "-" + Math.random().toString(36).slice(2, 6);
+  const tot = totalSec(run.w.segments), id = run.sessionId;
+  const body = { workoutId: run.w.id || "", name: run.w.name || "Allenamento", startedAt: run.startedAt || Date.now(), endedAt: Date.now(),
+    movingSec: Math.round(run.moving), distKm: Math.round(run.dist * 1000) / 1000, plannedSec: tot,
+    progress: tot ? Math.round(Math.min(1, run.elapsed / tot) * 1000) / 1000 : 0, completed: !!completed, effort: Math.round(run.effort * 100) };
+  saveChain = saveChain.then(async () => {   // una scrittura alla volta
+    try { if (db) await db.collection("sessions").doc(id).set(body); else { sessions = [...sessions.filter((x) => x.id !== id), normSession(id, body)]; renderHistory(); } }
+    catch (e) { log("Registrazione non riuscita: " + (e.message || e.code)); }
+  });
+}
+
+// ---------------- editor ----------------
+let ed = null;
+function parseDur(t) {
+  t = String(t).trim().replace(",", ".");
+  if (!t) return 0;
+  if (t.includes(":")) { const [m, s] = t.split(":"); return (Number(m) || 0) * 60 + (Number(s) || 0); }
+  return Math.round((Number(t) || 0) * 60);
+}
+const durText = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
+function openEditor(w) {
+  ed = w ? { id: w.id, name: w.name, folder: w.folder || "", segments: w.segments.map((s) => ({ ...s })) }
+         : { id: null, name: "", folder: (curFolder !== "all" && curFolder !== "none") ? curFolder : "", segments: [{ label: "Riscaldamento", sec: 300, kmh: 5, incl: 1 }, { label: "Corsa", sec: 600, kmh: 8, incl: 1 }, { label: "Defaticamento", sec: 300, kmh: 5, incl: 1 }] };
+  $("editor-title").textContent = ed.id ? "Modifica allenamento" : "Nuovo allenamento";
+  $("ed-name").value = ed.name; $("ed-err").hidden = true;
+  $("ed-folder").innerHTML = `<option value="">Senza cartella</option>` + folders.map((f) => `<option value="${esc(f.id)}"${f.id === ed.folder ? " selected" : ""}>${esc(f.name)}</option>`).join("");
+  show("editor"); renderSegs();
+}
+function renderSegs() {
+  $("ed-segs").innerHTML = ed.segments.map((s, k) => `
+    <div class="seg" data-k="${k}">
+      <div class="idx" id="seg-z-${k}" style="background:var(${zoneOf(s.kmh).v})">${k + 1}</div>
+      <label class="f name"><span>Nome</span><input type="text" id="seg-l-${k}" data-f="label" value="${esc(s.label)}" placeholder="es. Corsa" maxlength="30"></label>
+      <label class="f"><span>Durata</span><input type="text" id="seg-d-${k}" data-f="sec" value="${durText(s.sec)}" inputmode="decimal"></label>
+      <label class="f"><span>km/h</span><input type="number" id="seg-k-${k}" data-f="kmh" value="${s.kmh}" min="0.8" max="16" step="0.1"></label>
+      <label class="f"><span>Passo</span><input type="text" id="seg-p-${k}" data-f="pace" value="${paceText(s.kmh)}" inputmode="decimal" placeholder="m:ss"></label>
+      <label class="f"><span>Pend. %</span><input type="number" id="seg-i-${k}" data-f="incl" value="${s.incl}" min="0.5" max="10" step="0.5"></label>
+      <div class="ops">
+        <button class="btn-ghost btn-icon" data-op="up" aria-label="Sposta su">${icon("up")}</button>
+        <button class="btn-ghost btn-icon" data-op="down" aria-label="Sposta giù">${icon("down")}</button>
+        <button class="btn-ghost btn-icon" data-op="del" aria-label="Elimina segmento">${icon("x")}</button>
+      </div>
+    </div>`).join("");
+  refreshPreview();
+}
+function refreshPreview() {
+  drawProfile($("ed-profile"), ed.segments); $("ed-summary").innerHTML = chips(ed.segments) + `<span class="chip"><span class="num">${ed.segments.length}</span> segmenti</span>`;
+  ed.segments.forEach((s, k) => { const z = $("seg-z-" + k); if (z) z.style.background = `var(${zoneOf(s.kmh).v})`; });
+}
+$("ed-segs").addEventListener("input", (e) => {
+  const inp = e.target, k = Number(inp.closest(".seg")?.dataset.k), f = inp.dataset.f; if (!f) return;
+  const s = ed.segments[k];
+  if (f === "label") s.label = inp.value;
+  else if (f === "sec") s.sec = parseDur(inp.value);
+  else if (f === "kmh") { s.kmh = Number(String(inp.value).replace(",", ".")) || 0; const pi = $("seg-p-" + k); if (pi) pi.value = paceText(s.kmh); }
+  else if (f === "pace") { const v = parsePace(inp.value); if (v > 0) { s.kmh = Math.round(v * 10) / 10; const ki = $("seg-k-" + k); if (ki) ki.value = s.kmh; } }
+  else if (f === "incl") s.incl = Number(String(inp.value).replace(",", ".")) || 0;
+  refreshPreview();
+});
+$("ed-segs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-op]"); if (!b) return;
+  const k = Number(b.closest(".seg").dataset.k), a = ed.segments;
+  if (b.dataset.op === "up" && k > 0) [a[k - 1], a[k]] = [a[k], a[k - 1]];
+  else if (b.dataset.op === "down" && k < a.length - 1) [a[k + 1], a[k]] = [a[k], a[k + 1]];
+  else if (b.dataset.op === "del") a.splice(k, 1);
+  renderSegs();
+});
+$("add-seg").addEventListener("click", () => {
+  const last = ed.segments[ed.segments.length - 1] || { kmh: 6, incl: 1 };
+  ed.segments.push({ label: "", sec: 120, kmh: last.kmh, incl: last.incl }); renderSegs();
+});
+$("rep-btn").addEventListener("click", () => {
+  if (!ed.segments.length) return;
+  const n = clamp(Math.round(Number($("rep-n").value)), 1, ed.segments.length), x = clamp(Math.round(Number($("rep-x").value)), 1, 30);
+  const block = ed.segments.slice(-n).map((s) => ({ ...s }));
+  for (let r = 1; r < x; r++) ed.segments.push(...block.map((s) => ({ ...s })));
+  renderSegs();
+});
+$("ed-cancel").addEventListener("click", () => show("list"));
+$("ed-cancel-top").addEventListener("click", () => show("list"));
+$("ed-save").addEventListener("click", async () => {
+  ed.name = $("ed-name").value.trim();
+  const err = !ed.name ? "Dai un nome all'allenamento."
+    : !ed.segments.length ? "Aggiungi almeno un segmento."
+    : ed.segments.some((s) => s.sec < 10) ? "Ogni segmento deve durare almeno 10 secondi."
+    : ed.segments.some((s) => s.kmh < 0.8 || s.kmh > 16) ? "La velocità va da 0,8 a 16 km/h (passo da 3:45 a 75:00 min/km)."
+    : ed.segments.some((s) => s.incl < 0.5 || s.incl > 10) ? "L'inclinazione va da 0,5 a 10%." : "";
+  if (err) { $("ed-err").textContent = err; $("ed-err").hidden = false; return; }
+  const body = { name: ed.name, folder: $("ed-folder").value, updatedAt: Date.now(),
+    segments: ed.segments.map((s) => ({ label: s.label.trim(), sec: Math.round(s.sec), kmh: Math.round(s.kmh * 10) / 10, incl: Math.round(s.incl * 10) / 10 })) };
+  const btn = $("ed-save"); btn.disabled = true; btn.textContent = "Salvataggio…";
+  try {
+    if (db) { const ref = ed.id ? db.collection("workouts").doc(ed.id) : db.collection("workouts").doc(); await ref.set(body); }
+    else { const id = ed.id || "local-" + Date.now(); workouts = [...workouts.filter((x) => x.id !== id), normalize(id, body)]; renderList(); }
+    show("list");
+  } catch (e) {
+    $("ed-err").textContent = e.code === "quota_exceeded" ? "Spazio esaurito: elimina qualche allenamento e riprova." : "Salvataggio non riuscito: " + (e.message || e.code);
+    $("ed-err").hidden = false;
+  } finally { btn.disabled = false; btn.textContent = "Salva allenamento"; }
+});
+
+function show(panel) {
+  $("list-panel").hidden = panel !== "list"; $("editor-panel").hidden = panel !== "editor"; $("run-panel").hidden = panel !== "run";
+  document.body.classList.toggle("running-mode", panel === "run");
+  window.scrollTo(0, 0);
+}
+$("new-btn").addEventListener("click", () => openEditor(null));
+
+// ---------------- esecuzione ----------------
+const run = { w: null, running: false, paused: false, elapsed: 0, moving: 0, dist: 0, effort: 1, last: 0, idx: -1, adjK: 0, adjI: 0, timer: null, resend: null, wake: null };
+const starts = (segs) => { let t = 0; return segs.map((s) => { const a = t; t += s.sec; return a; }); };
+const totalSec = (segs) => segs.reduce((a, s) => a + s.sec, 0);
+function segAt(t) { const st = starts(run.w.segments); for (let k = st.length - 1; k >= 0; k--) if (t >= st[k]) return k; return 0; }
+function curVals() { const s = run.w.segments[run.idx] || run.w.segments[0]; return { kmh: clamp(s.kmh * run.effort + run.adjK, 0.8, 16), incl: clamp(s.incl + run.adjI, 0.5, 10) }; }
+function sendCurrent() {
+  const v = curVals(); sendKmh(v.kmh, v.incl);
+  clearTimeout(run.resend); run.resend = setTimeout(() => { if (run.running && !run.paused) sendKmh(curVals().kmh, curVals().incl); }, 2500); // ripetizione di sicurezza
+}
+function openRun(w) {
+  stopRun(false);
+  Object.assign(run, { w, running: false, paused: false, elapsed: 0, moving: 0, dist: 0, effort: 1, idx: 0, adjK: 0, adjI: 0, startedAt: 0, sessionId: null, lastSaveMin: 0 });
+  $("run-title").textContent = w.name || "Allenamento"; show("run"); renderRun();
+}
+async function wakeLock() { try { if ("wakeLock" in navigator) run.wake = await navigator.wakeLock.request("screen"); } catch (e) { run.wake = null; } }
+function tick() {
+  if (!run.running || run.paused) return;
+  const now = performance.now(), dt = Math.min(5, (now - run.last) / 1000); run.last = now;
+  run.dist += curVals().kmh * dt / 3600; run.moving += dt; run.elapsed += dt;
+  if (run.moving >= 60 && Math.floor(run.moving / 60) !== run.lastSaveMin) { run.lastSaveMin = Math.floor(run.moving / 60); saveSession(false); }
+  const tot = totalSec(run.w.segments);
+  if (run.elapsed >= tot) { run.elapsed = tot; finishRun(); return; }
+  const k = segAt(run.elapsed);
+  if (k !== run.idx) { run.idx = k; run.adjK = 0; run.adjI = 0; sendCurrent(); }
+  renderRun();
+}
+function startRun() {
+  if (!run.w) return;
+  if (!run.running) { if (!run.startedAt) run.startedAt = Date.now(); run.running = true; run.paused = false; run.idx = segAt(run.elapsed); run.last = performance.now(); sendCurrent(); wakeLock();
+    run.timer = setInterval(tick, 250); }
+  else if (run.paused) { run.paused = false; run.last = performance.now(); sendCurrent(); }
+  else { run.paused = true; clearTimeout(run.resend); playRaw(PAUSE_RAW, inclToRaw(curVals().incl)); }
+  renderRun();
+}
+function finishRun() {
+  clearInterval(run.timer); clearTimeout(run.resend); run.running = false; run.paused = false;
+  playRaw(PAUSE_RAW, inclToRaw(0.5)); try { run.wake && run.wake.release(); } catch (e) {}
+  saveSession(true);
+  renderRun(); setPill("Completato", "live");
+}
+function stopRun(sendStop) {
+  clearInterval(run.timer); clearTimeout(run.resend);
+  if (sendStop && run.running) playRaw(STOP_RAW, STOP_RAW);
+  if (sendStop) saveSession(false);
+  run.running = false; run.paused = false; try { run.wake && run.wake.release(); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && run.running) { wakeLock(); run.last = performance.now(); } });
+function setPill(text, cls) { const p = $("run-state"); p.textContent = text; p.className = "pill" + (cls ? " " + cls : ""); }
+function renderRun() {
+  if (!run.w) return;
+  const segs = run.w.segments, tot = totalSec(segs), st = starts(segs), k = clamp(run.idx, 0, segs.length - 1), s = segs[k], v = curVals();
+  drawProfile($("run-profile"), segs, run.elapsed);
+  $("run-bar").style.width = (tot ? run.elapsed / tot * 100 : 0) + "%";
+  $("run-elapsed").textContent = fmtTime(run.elapsed); $("run-total").textContent = fmtTime(tot);
+  $("run-dist-tot").textContent = `${fmt1(stats(segs).km * run.effort)} km previsti`;
+  $("run-zdot").style.background = `var(${zoneOf(v.kmh).v})`;
+  $("run-seglabel").textContent = `${k + 1}/${segs.length} · ${s.label || zoneOf(s.kmh).n}`;
+  $("run-segleft").textContent = fmtTime(st[k] + s.sec - run.elapsed);
+  $("run-kmh").textContent = fmt1(v.kmh); $("run-pace").textContent = paceText(v.kmh); $("run-incl").textContent = fmt1(v.incl);
+  $("run-time").textContent = fmtTime(run.moving);
+  const effPct = Math.round(run.effort * 100);
+  $("run-eff").textContent = effPct + "%";
+  $("run-effort").classList.toggle("up", effPct > 100); $("run-effort").classList.toggle("down", effPct < 100);
+  $("run-dist").textContent = run.dist.toFixed(2).replace(".", ",");
+  $("run-left").textContent = fmtTime(tot - run.elapsed);
+  $("run-avg").textContent = run.dist > 0.01 ? paceText(run.dist / (run.moving / 3600)) : "—";
+  const up = segs.slice(k + 1, k + 3);
+  $("run-next").innerHTML = up.length ? up.map((n, j) => `<div class="it"><span class="w">${j ? "Dopo" : "Poi"}</span><i class="zdot" style="background:var(${zoneOf(n.kmh).v})"></i>
+      <span class="t">${esc(n.label || zoneOf(n.kmh).n)}</span><span class="m">${fmtTime(n.sec)} · ${fmt1(clamp(n.kmh * run.effort, 0.8, 16))} km/h · ${paceText(clamp(n.kmh * run.effort, 0.8, 16))} · ${fmt1(n.incl)}%</span></div>`).join("")
+    : `<div class="it"><span class="w">Poi</span><i class="zdot" style="background:var(--line)"></i><span class="t">Fine allenamento</span><span class="m"></span></div>`;
+  if (!run.running) setPill(run.elapsed >= tot && tot ? "Completato" : run.elapsed > 0 ? "Fermo" : "Pronto", run.elapsed >= tot && tot ? "live" : "");
+  else setPill(run.paused ? "In pausa" : "In corso", run.paused ? "paused" : "live");
+  $("run-hint").hidden = run.running;
+  const label = !run.running ? (run.elapsed > 0 && run.elapsed < tot ? "Riprendi" : "Avvia") : run.paused ? "Riprendi" : "Pausa";
+  $("run-start").innerHTML = icon(run.running && !run.paused ? "pause" : "play") + `<span>${label}</span>`;
+}
+$("run-start").addEventListener("click", () => { if (!run.running && run.elapsed >= totalSec(run.w.segments)) { run.elapsed = 0; run.moving = 0; run.dist = 0; run.startedAt = 0; run.sessionId = null; run.lastSaveMin = 0; } startRun(); });
+$("run-stop").addEventListener("click", () => { stopRun(true); renderRun(); setPill("Fermato", ""); });
+$("run-back").addEventListener("click", () => { stopRun(true); run.w = null; show("list"); });
+function jump(k) {
+  const segs = run.w.segments; k = clamp(k, 0, segs.length - 1);
+  run.elapsed = starts(segs)[k]; run.idx = k; run.adjK = 0; run.adjI = 0; run.last = performance.now();
+  if (run.running && !run.paused) sendCurrent();
+  renderRun();
+}
+$("run-skip").addEventListener("click", () => jump(run.idx + 1));
+$("run-prev").addEventListener("click", () => { const st = starts(run.w.segments)[run.idx]; jump(run.elapsed - st > 5 ? run.idx : run.idx - 1); });
+document.querySelectorAll("[data-adj]").forEach((b) => b.addEventListener("click", () => {
+  const [f, d] = b.dataset.adj.split(":"); const s = run.w.segments[run.idx];
+  if (f === "kmh") { const base = s.kmh * run.effort; run.adjK = clamp(base + run.adjK + Number(d), 0.8, 16) - base; }
+  else run.adjI = clamp(s.incl + run.adjI + Number(d), 0.5, 10) - s.incl;
+  if (run.running && !run.paused) sendCurrent();
+  renderRun();
+}));
+
+document.querySelectorAll("[data-eff]").forEach((b) => b.addEventListener("click", () => {
+  if (!run.w) return;
+  run.effort = clamp(Math.round(run.effort * 100 + Number(b.dataset.eff)) / 100, 0.7, 1.3);
+  if (run.running && !run.paused) sendCurrent();
+  renderRun();
+}));
+
+window.addEventListener("error", (e) => log(`ERRORE JS: ${e.message}`));
+window.addEventListener("unhandledrejection", (e) => log(`ERRORE: ${e.reason && e.reason.message ? e.reason.message : e.reason}`));
+log("Pronto. Il primo tocco su un pulsante attiva l'audio.");
+</script>
+
+</body></html>
