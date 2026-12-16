@@ -317,6 +317,23 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
 .zband .tgt { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: color-mix(in srgb, var(--z2) 50%, transparent); }
 .zband .cur { position: absolute; top: -4px; bottom: -4px; width: 4px; border-radius: 2px; background: var(--stage-ink); }
 .zmsg { font-size: 15px; font-weight: 600; min-height: 1.45em; }
+/* battito accanto al conto alla rovescia */
+.stage .cd { flex-wrap: wrap; }
+.cdhr { display: grid; justify-items: center; gap: 6px; padding: 8px 12px; border-radius: 16px; background: var(--stage-soft); min-width: 96px; }
+.cdhr .bpmv { display: flex; align-items: baseline; gap: 6px; }
+.cdhr .heart { color: var(--stop); font-size: 22px; }
+.cdhr .num { font: 700 clamp(44px, min(9vw, 8vh), 80px)/0.95 var(--f-display); }
+.cdhr .zl { font: 700 15px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px;
+  background: var(--stage-line); color: var(--stage-ink); }
+/* avviso cambio segmento */
+.stage { transition: box-shadow .2s; }
+.stage.soon .countdown { color: var(--z4); animation: cdblink 1s steps(1) infinite; }
+.stage.soon .countsub { opacity: 1; color: var(--z4); font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+.stage.now { box-shadow: inset 0 0 0 5px var(--stop); animation: cdflash .5s steps(1) infinite; }
+.stage.now .countdown { color: var(--stop); animation: cdblink .5s steps(1) infinite; }
+@keyframes cdblink { 50% { opacity: .3; } }
+@keyframes cdflash { 50% { box-shadow: inset 0 0 0 5px transparent; } }
+@media (prefers-reduced-motion: reduce) { .stage.soon .countdown, .stage.now, .stage.now .countdown { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .hrbtn.on .heart { animation: none; } }
 </style>
 
@@ -426,7 +443,11 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
       <div class="stage">
         <div class="seglabel"><span class="zdot" id="run-zdot"></span><span id="run-seglabel">—</span></div>
         <div class="cd">
-          <div style="min-width:0"><div class="countdown" id="run-segleft">0:00</div><div class="countsub">fine segmento</div></div>
+          <div style="min-width:0"><div class="countdown" id="run-segleft">0:00</div><div class="countsub" id="run-countsub">fine segmento</div></div>
+          <div class="cdhr" id="run-hrbox" hidden>
+            <div class="bpmv"><span class="heart" aria-hidden="true">♥</span><span class="num" id="run-bpm">—</span></div>
+            <div class="zl" id="run-hrz">—</div>
+          </div>
           <div class="effort" id="run-effort" title="Intensità della sessione: scala tutte le velocità dell'allenamento">
             <button data-eff="5" aria-label="Aumenta intensità del 5%">+</button>
             <div class="ev"><span class="num" id="run-eff">100%</span><small>intensità</small></div>
@@ -850,6 +871,23 @@ function localDb() {
     } }) };
 }
 function bkMsg(t) { $("bk-msg").textContent = t; }
+// al primo avvio fuori da Claude carica la libreria pubblicata accanto alla pagina (allenamenti.json), senza sovrascrivere nulla
+async function seedFromSite() {
+  try {
+    if (localStorage.getItem("pf630:seeded")) return;
+    const r = await fetch("allenamenti.json", { cache: "no-store" }); if (!r.ok) return;
+    const d = await r.json(); let n = 0;
+    for (const [c, arr] of [["folders", d.folders], ["workouts", d.workouts], ["sessions", d.sessions]]) {
+      const have = JSON.parse(localStorage.getItem("pf630:" + c) || "{}");
+      for (const x of Array.isArray(arr) ? arr : []) {
+        if (!x || !x.id || have[x.id]) continue;
+        const { id, ...body } = x; await db.collection(c).doc(String(id)).set(body); n++;
+      }
+    }
+    localStorage.setItem("pf630:seeded", "1");
+    if (n) { log(`Caricati ${n} elementi della tua libreria.`); bkMsg(`Libreria caricata: ${n} elementi.`); }
+  } catch (e) { log("Libreria non caricata: " + e.message); }
+}
 $("bk-exp").addEventListener("click", async () => {
   const data = { app: "controller-proform-630", v: 1, exportedAt: Date.now(),
     workouts: workouts.map((w) => ({ id: w.id, ...wBody(w, w.folder) })),
@@ -896,7 +934,7 @@ function normalize(id, d) {
   for (let t = 0; t < 30 && !window.claude; t++) await new Promise((r) => setTimeout(r, 100));
   try { db = window.claude ? await window.claude.use("db") : null; } catch (e) { db = null; }
   if (!db) db = localDb();
-  if (db && db.local) { $("lib-sync").textContent = "Libreria · salvata su questo dispositivo"; $("hist-sync").textContent = "Registro · salvato su questo dispositivo"; }
+  if (db && db.local) { $("lib-sync").textContent = "Libreria · salvata su questo dispositivo"; $("hist-sync").textContent = "Registro · salvato su questo dispositivo"; seedFromSite(); }
   if (!db) {
     clearTimeout(timer); loaded = true;
     showDbNote("Salvataggio online non disponibile qui: gli allenamenti creati restano solo finché la pagina è aperta.");
@@ -1182,7 +1220,16 @@ function renderRun() {
   $("run-dist-tot").textContent = `${fmt1(stats(segs).km * run.effort)} km previsti`;
   $("run-zdot").style.background = `var(${zoneOf(v.kmh).v})`;
   $("run-seglabel").textContent = `${k + 1}/${segs.length} · ${s.label || zoneOf(s.kmh).n}`;
-  $("run-segleft").textContent = fmtTime(st[k] + s.sec - run.elapsed);
+  const segLeft = st[k] + s.sec - run.elapsed;
+  $("run-segleft").textContent = fmtTime(segLeft);
+  // avviso visivo negli ultimi 10 s del segmento (ultimi 3 s: lampeggio forte)
+  const live = run.running && !run.paused, soon = live && segLeft <= 10.5 && segLeft > 0;
+  const stg = $("run-segleft").closest(".stage");
+  stg.classList.toggle("soon", soon); stg.classList.toggle("now", soon && segLeft <= 3.5);
+  const nx = segs[k + 1];
+  $("run-countsub").textContent = !soon ? "fine segmento"
+    : nx ? `Tra poco: ${nx.label || zoneOf(nx.kmh).n} · ${fmt1(clamp(nx.kmh * run.effort, 0.8, 16))} km/h${nx.incl !== s.incl ? " · " + fmt1(nx.incl) + "%" : ""}` : "Fine allenamento";
+  updRunHr();
   $("run-kmh").textContent = fmt1(v.kmh); $("run-pace").textContent = paceText(v.kmh); $("run-incl").textContent = fmt1(v.incl);
   $("run-time").textContent = fmtTime(run.moving);
   const effPct = Math.round(run.effort * 100);
@@ -1238,6 +1285,21 @@ function renderHr() {
       : `<span>${hr.state === "wait" ? "Collego…" : "Fascia"}</span>`);
     b.setAttribute("aria-label", hr.state === "on" ? `Fascia collegata, ${live ? hr.bpm + " battiti al minuto" : "in attesa del battito"}. Tocca per scollegare` : "Collega fascia cardio");
   });
+  updRunHr();
+}
+// zona cardio del battito, in % della FC max impostata in Mantieni (Z1 50–60 … Z5 90–100)
+function hrZone(bpm) { const p = bpm / (zs.fcmax || 190) * 100; return p < 50 ? 0 : Math.min(5, Math.floor((p - 50) / 10) + 1); }
+function updRunHr() {
+  const box = $("run-hrbox"); if (!box) return;
+  box.hidden = hr.state !== "on";
+  if (box.hidden) return;
+  const live = hr.bpm > 0 && Date.now() - hr.last < 5000, z = live ? hrZone(hr.bpm) : -1;
+  $("run-bpm").textContent = live ? hr.bpm : "—";
+  $("run-bpm").style.color = z > 0 ? `var(--z${z})` : "var(--stage-ink)";
+  const zl = $("run-hrz");
+  zl.textContent = z < 0 ? "bpm" : z === 0 ? "sotto Z1" : `Zona ${z}`;
+  zl.style.background = z > 0 ? `var(--z${z})` : "var(--stage-line)";
+  zl.style.color = z > 0 ? "#10151a" : "var(--stage-ink)";
 }
 function onHrValue(e) {
   const v = e.target.value, f = v.getUint8(0);
