@@ -894,17 +894,20 @@ function bkMsg(t) { $("bk-msg").textContent = t; }
 // al primo avvio fuori da Claude carica la libreria pubblicata accanto alla pagina (allenamenti.json), senza sovrascrivere nulla
 async function seedFromSite() {
   try {
-    if (localStorage.getItem("pf630:seeded")) return;
+    // "pf630:seeded" = versione della libreria già caricata. Si aggiungono solo gli elementi nuovi
+    // (campo "since" maggiore della versione già vista), così un allenamento cancellato non ricompare.
+    const seen = Number(localStorage.getItem("pf630:seeded")) || 0;
     const r = await fetch("allenamenti.json", { cache: "no-store" }); if (!r.ok) return;
-    const d = await r.json(); let n = 0;
+    const d = await r.json(), ver = Number(d.seed) || 1; let n = 0;
+    if (seen >= ver) return;
     for (const [c, arr] of [["folders", d.folders], ["workouts", d.workouts], ["sessions", d.sessions]]) {
       const have = JSON.parse(localStorage.getItem("pf630:" + c) || "{}");
       for (const x of Array.isArray(arr) ? arr : []) {
-        if (!x || !x.id || have[x.id]) continue;
-        const { id, ...body } = x; await db.collection(c).doc(String(id)).set(body); n++;
+        if (!x || !x.id || have[x.id] || (Number(x.since) || 1) <= seen) continue;
+        const { id, since, ...body } = x; await db.collection(c).doc(String(id)).set(body); n++;
       }
     }
-    localStorage.setItem("pf630:seeded", "1");
+    localStorage.setItem("pf630:seeded", String(ver));
     if (n) { log(`Caricati ${n} elementi della tua libreria.`); bkMsg(`Libreria caricata: ${n} elementi.`); }
   } catch (e) { log("Libreria non caricata: " + e.message); }
 }
