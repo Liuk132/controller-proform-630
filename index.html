@@ -318,13 +318,26 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
 .zband .cur { position: absolute; top: -4px; bottom: -4px; width: 4px; border-radius: 2px; background: var(--stage-ink); }
 .zmsg { font-size: 15px; font-weight: 600; min-height: 1.45em; }
 /* battito accanto al conto alla rovescia */
-.stage .cd { flex-wrap: wrap; }
-.cdhr { display: grid; justify-items: center; gap: 6px; padding: 8px 12px; border-radius: 16px; background: var(--stage-soft); min-width: 96px; }
-.cdhr .bpmv { display: flex; align-items: baseline; gap: 6px; }
-.cdhr .heart { color: var(--stop); font-size: 22px; }
-.cdhr .num { font: 700 clamp(44px, min(9vw, 8vh), 80px)/0.95 var(--f-display); }
-.cdhr .zl { font: 700 15px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px;
-  background: var(--stage-line); color: var(--stage-ink); }
+.stage .cd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+/* con la fascia: tempo residuo sulla prima riga, battiti e cadenza sotto, tutti della stessa grandezza */
+.stage .cd.with-hr { grid-template-columns: minmax(0, 1fr) auto; container-type: inline-size; row-gap: 10px; }
+.stage .cd.with-hr.n3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+.stage .cd.with-hr .big:first-child { grid-column: 1 / -1; }
+.cd .big { min-width: 0; }
+.cd.with-hr .countdown, .cd .bigv { font: 700 clamp(48px, min(calc((100cqi - 100px) / 2), 15vh), 150px)/0.9 var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.cd.with-hr.n3 .countdown, .cd.n3 .bigv { font-size: clamp(48px, min(calc((100cqi - 120px) / 3.4), 15vh), 150px); }
+.cd .side-b { padding-left: 12px; border-left: 1px solid var(--stage-line); }
+.cd .side-b#run-hrbox { border-left: 0; padding-left: 0; }
+.zl { display: inline-block; font: 700 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 4px 9px;
+  background: var(--stage-line); color: var(--stage-ink); opacity: 1; }
+.cd .side-b .countsub { opacity: .8; }
+/* batteria fascia */
+.hrbtn .bat { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+.hrbtn .bat svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.hrbtn .bat.low { color: var(--stop); }
+/* cadenza in Mantieni */
+.zhr { flex-wrap: wrap; column-gap: 18px; }
+.zhr .zcol { display: flex; align-items: baseline; gap: 8px; }
 /* avviso cambio segmento */
 .stage { transition: box-shadow .2s; }
 .stage.soon .countdown { color: var(--z4); animation: cdblink 1s steps(1) infinite; }
@@ -443,10 +456,14 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
       <div class="stage">
         <div class="seglabel"><span class="zdot" id="run-zdot"></span><span id="run-seglabel">—</span></div>
         <div class="cd">
-          <div style="min-width:0"><div class="countdown" id="run-segleft">0:00</div><div class="countsub" id="run-countsub">fine segmento</div></div>
-          <div class="cdhr" id="run-hrbox" hidden>
-            <div class="bpmv"><span class="heart" aria-hidden="true">♥</span><span class="num" id="run-bpm">—</span></div>
-            <div class="zl" id="run-hrz">—</div>
+          <div class="big"><div class="countdown" id="run-segleft">0:00</div><div class="countsub" id="run-countsub">fine segmento</div></div>
+          <div class="big side-b" id="run-hrbox" hidden>
+            <div class="bigv" id="run-bpm">—</div>
+            <div class="countsub"><span class="zl" id="run-hrz">bpm</span></div>
+          </div>
+          <div class="big side-b" id="run-cadbox" hidden>
+            <div class="bigv" id="run-cad">—</div>
+            <div class="countsub">passi/min</div>
           </div>
           <div class="effort" id="run-effort" title="Intensità della sessione: scala tutte le velocità dell'allenamento">
             <button data-eff="5" aria-label="Aumenta intensità del 5%">+</button>
@@ -522,7 +539,10 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
       <div class="stage">
         <div class="seglabel"><span class="zdot" id="zr-zdot"></span><span id="zr-target">—</span></div>
         <div style="display:grid;gap:12px;align-self:center;min-width:0">
-          <div class="zhr"><span class="bpm" id="zr-bpm">—</span><span class="countsub">bpm</span></div>
+          <div class="zhr">
+            <span class="zcol"><span class="bpm" id="zr-bpm">—</span><span class="countsub">bpm</span></span>
+            <span class="zcol" id="zr-cadw" hidden><span class="bpm" id="zr-cad">—</span><span class="countsub">passi/min</span></span>
+          </div>
           <div class="zband" aria-hidden="true"><div class="tgt" id="zr-tgt"></div><div class="cur" id="zr-cur"></div></div>
           <div class="zmsg" id="zr-msg" aria-live="polite">—</div>
         </div>
@@ -1275,15 +1295,17 @@ document.querySelectorAll("[data-eff]").forEach((b) => b.addEventListener("click
 }));
 
 // ---------------- fascia cardio (Bluetooth, servizio standard Heart Rate) ----------------
-const hr = { dev: null, bpm: 0, last: 0, state: "off", retries: 0 };
+const hr = { dev: null, bpm: 0, last: 0, state: "off", retries: 0, bat: null, rsc: false, cad: 0, cadLast: 0 };
 function hrNote(t) { $("hr-note").textContent = t; $("hr-note").hidden = !t; }
 function renderHr() {
   const live = hr.state === "on" && hr.bpm > 0 && Date.now() - hr.last < 5000;
   document.querySelectorAll("[data-hr]").forEach((b) => {
     b.classList.toggle("on", hr.state === "on");
-    b.innerHTML = `<span class="heart" aria-hidden="true">♥</span>` + (hr.state === "on" ? `<span class="num">${live ? hr.bpm : "—"}</span>`
+    const bat = hr.state === "on" && hr.bat != null
+      ? `<span class="bat${hr.bat <= 20 ? " low" : ""}" title="Batteria fascia"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="${Math.max(1, Math.round(13 * hr.bat / 100))}" height="6" rx="1" fill="currentColor" stroke="none"/></svg>${hr.bat}%</span>` : "";
+    b.innerHTML = `<span class="heart" aria-hidden="true">♥</span>` + (hr.state === "on" ? `<span class="num">${live ? hr.bpm : "—"}</span>${bat}`
       : `<span>${hr.state === "wait" ? "Collego…" : "Fascia"}</span>`);
-    b.setAttribute("aria-label", hr.state === "on" ? `Fascia collegata, ${live ? hr.bpm + " battiti al minuto" : "in attesa del battito"}. Tocca per scollegare` : "Collega fascia cardio");
+    b.setAttribute("aria-label", hr.state === "on" ? `Fascia collegata, ${live ? hr.bpm + " battiti al minuto" : "in attesa del battito"}${hr.bat != null ? ", batteria " + hr.bat + "%" : ""}. Tocca per scollegare` : "Collega fascia cardio");
   });
   updRunHr();
 }
@@ -1291,8 +1313,11 @@ function renderHr() {
 function hrZone(bpm) { const p = bpm / (zs.fcmax || 190) * 100; return p < 50 ? 0 : Math.min(5, Math.floor((p - 50) / 10) + 1); }
 function updRunHr() {
   const box = $("run-hrbox"); if (!box) return;
-  box.hidden = hr.state !== "on";
-  if (box.hidden) return;
+  const on = hr.state === "on", cadOn = on && hr.rsc;
+  box.hidden = !on; $("run-cadbox").hidden = !cadOn; $("zr-cadw").hidden = !cadOn;
+  const cd = box.parentElement; cd.classList.toggle("with-hr", on); cd.classList.toggle("n3", cadOn);
+  if (!on) return;
+  if (cadOn) { $("run-cad").textContent = cadText(); $("zr-cad").textContent = cadText(); }
   const live = hr.bpm > 0 && Date.now() - hr.last < 5000, z = live ? hrZone(hr.bpm) : -1;
   $("run-bpm").textContent = live ? hr.bpm : "—";
   $("run-bpm").style.color = z > 0 ? `var(--z${z})` : "var(--stage-ink)";
@@ -1311,8 +1336,27 @@ async function hrAttach() {
   ch.removeEventListener("characteristicvaluechanged", onHrValue);
   ch.addEventListener("characteristicvaluechanged", onHrValue);
   await ch.startNotifications();
-  hr.state = "on"; hrNote(""); log(`Fascia collegata: ${hr.dev.name || "senza nome"}`); renderHr();
+  hr.state = "on"; hrNote(""); renderHr();
+  // batteria (servizio standard): lettura subito, poi aggiornamenti se la fascia li manda
+  try {
+    const bc = await (await server.getPrimaryService("battery_service")).getCharacteristic("battery_level");
+    hr.bat = (await bc.readValue()).getUint8(0);
+    bc.removeEventListener("characteristicvaluechanged", onBatValue); bc.addEventListener("characteristicvaluechanged", onBatValue);
+    try { await bc.startNotifications(); } catch (e) {}
+  } catch (e) { hr.bat = null; }
+  // cadenza (servizio standard Running Speed and Cadence), se la fascia lo offre
+  try {
+    const rc = await (await server.getPrimaryService("running_speed_and_cadence")).getCharacteristic("rsc_measurement");
+    rc.removeEventListener("characteristicvaluechanged", onRscValue); rc.addEventListener("characteristicvaluechanged", onRscValue);
+    await rc.startNotifications(); hr.rsc = true;
+  } catch (e) { hr.rsc = false; }
+  log(`Fascia collegata: ${hr.dev.name || "senza nome"} · batteria ${hr.bat != null ? hr.bat + "%" : "n/d"} · cadenza ${hr.rsc ? "sì" : "non disponibile"}`);
+  renderHr();
 }
+function onBatValue(e) { hr.bat = e.target.value.getUint8(0); renderHr(); }
+function onRscValue(e) { const v = e.target.value; if (v.byteLength >= 4) { hr.cad = v.getUint8(3); hr.cadLast = Date.now(); updRunHr(); } }
+const cadLive = () => hr.cad > 0 && Date.now() - hr.cadLast < 5000;
+const cadText = () => cadLive() ? String(hr.cad) : "—";
 function onHrLost() {
   if (hr.state !== "on") return;
   hr.bpm = 0; renderHr();
@@ -1325,7 +1369,10 @@ async function hrToggle() {
   if (!navigator.bluetooth) { hrNote("Questo browser non supporta il Bluetooth: su iPad e iPhone usa Bluefy, su PC, Mac o Android usa Chrome."); return; }
   try {
     hr.state = "wait"; renderHr();
-    if (!hr.dev) { hr.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }] }); hr.dev.addEventListener("gattserverdisconnected", onHrLost); }
+    if (!hr.dev) {
+      hr.dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }], optionalServices: ["battery_service", "running_speed_and_cadence"] });
+      hr.dev.addEventListener("gattserverdisconnected", onHrLost);
+    }
     hr.retries = 0; await hrAttach();
   } catch (e) {
     hr.state = "off"; renderHr();
