@@ -48,7 +48,7 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 .status.on .dot { background: var(--z2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--z2) 25%, transparent); }
 
 /* tab */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface-2); border: 1px solid var(--line);
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; background: var(--surface-2); border: 1px solid var(--line);
   padding: 4px; border-radius: 14px; margin-bottom: 18px; }
 .tabs button { border: 0; background: transparent; min-height: 42px; border-radius: 10px; color: var(--muted); font-weight: 600; gap: 8px; }
 .tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--ink) 9%, var(--surface)); color: var(--ink); box-shadow: var(--shadow); }
@@ -269,7 +269,8 @@ body.running-mode .top, body.running-mode .tabs, body.running-mode #audio-card {
   .hitem { grid-template-columns: 46px 1fr; }
   .hside { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
 }
-@media (max-width: 420px) { .tabs button svg { display: none; } .tabs button { font-size: 13px; } }
+@media (max-width: 420px) { .tabs button svg { display: none; } .tabs button { font-size: 12px; padding: 4px 2px; } }
+@media (max-width: 640px) { .tabs button svg { display: none; } }
 
 /* manuale e test */
 .ctl-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -300,6 +301,22 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
 .hrbtn.on { border-color: var(--stop); }
 .hrbtn.on .heart { animation: beat 1s ease-in-out infinite; }
 @keyframes beat { 50% { transform: scale(1.25); } }
+/* backup */
+.backup { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }
+/* mantieni zona */
+.zbtns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.zbtns button { display: grid; gap: 2px; min-height: 64px; padding: 6px 2px; border-radius: 12px; border-width: 2px; }
+.zbtns button b { font: 700 22px/1 var(--f-display); }
+.zbtns button small { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.zbtns button[aria-pressed="true"] { border-color: var(--zc); background: color-mix(in srgb, var(--zc) 18%, var(--surface)); }
+.zfields { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.zfields label { display: grid; gap: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.zhr { display: flex; align-items: baseline; gap: 10px; }
+.zhr .bpm { font: 700 clamp(72px, min(17vw, 15vh), 150px)/0.9 var(--f-display); font-variant-numeric: tabular-nums; }
+.zband { position: relative; height: 14px; border-radius: 7px; background: var(--stage-soft); }
+.zband .tgt { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: color-mix(in srgb, var(--z2) 50%, transparent); }
+.zband .cur { position: absolute; top: -4px; bottom: -4px; width: 4px; border-radius: 2px; background: var(--stage-ink); }
+.zmsg { font-size: 15px; font-weight: 600; min-height: 1.45em; }
 @media (prefers-reduced-motion: reduce) { .hrbtn.on .heart { animation: none; } }
 </style>
 
@@ -323,6 +340,7 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></symbol>
 </svg>
 
@@ -340,6 +358,7 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
 
 <nav class="tabs" role="tablist">
   <button role="tab" id="tab-workouts" aria-selected="true" data-view="workouts"><svg class="i"><use href="#i-list"/></svg>Allenamenti</button>
+  <button role="tab" id="tab-zone" aria-selected="false" data-view="zone"><svg class="i"><use href="#i-heart"/></svg>Mantieni</button>
   <button role="tab" id="tab-history" aria-selected="false" data-view="history"><svg class="i"><use href="#i-clock"/></svg>Storico</button>
   <button role="tab" id="tab-manual" aria-selected="false" data-view="manual"><svg class="i"><use href="#i-sliders"/></svg>Manuale</button>
   <button role="tab" id="tab-test" aria-selected="false" data-view="test"><svg class="i"><use href="#i-wave"/></svg>Test</button>
@@ -350,7 +369,7 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
   <div id="list-panel">
     <div class="card">
       <div class="card-h">
-        <div><div class="eyebrow">Libreria · sincronizzata</div><h2>I tuoi allenamenti</h2></div>
+        <div><div class="eyebrow" id="lib-sync">Libreria · sincronizzata</div><h2>I tuoi allenamenti</h2></div>
         <button class="btn-primary" id="new-btn"><svg class="i"><use href="#i-plus"/></svg>Nuovo allenamento</button>
       </div>
       <p class="note" id="db-note" hidden></p>
@@ -358,6 +377,9 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
       <div class="finline" id="folder-tools" hidden></div>
       <div class="wlist" id="wlist"><div class="empty">Caricamento allenamenti…</div></div>
       <div class="legend" id="zone-legend"></div>
+      <div class="backup">Backup
+        <button class="btn-sm" id="bk-exp">Esporta</button><button class="btn-sm" id="bk-imp">Importa</button>
+        <input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg"></span></div>
     </div>
   </div>
 
@@ -446,10 +468,74 @@ summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted
   </div>
 </section>
 
+<!-- ================= MANTIENI ZONA ================= -->
+<section id="view-zone" hidden>
+  <div class="card" id="zone-setup">
+    <div class="card-h"><div><div class="eyebrow">Cardio · serve la fascia</div><h2>Mantieni zona</h2></div>
+      <button class="hrbtn" data-hr aria-label="Collega fascia cardio"></button></div>
+    <p class="hint" style="margin:0 0 14px">Scegli la zona: l'app alza o abbassa la velocità da sola per tenere il battito nella fascia. Corregge ogni 30–45 secondi, perché il cuore risponde in ritardo; nei primi 2 minuti non accelera.</p>
+    <div class="zbtns" id="z-btns" role="group" aria-label="Zona cardio"></div>
+    <div class="zfields">
+      <label>FC max<input type="number" id="z-fcmax" min="120" max="230" step="1"></label>
+      <label>Battito minimo<input type="number" id="z-lo" min="60" max="220" step="1"></label>
+      <label>Battito massimo<input type="number" id="z-hi" min="60" max="230" step="1"></label>
+      <label>Velocità iniziale km/h<input type="number" id="z-kmh" min="0.8" max="16" step="0.1"></label>
+      <label>Velocità minima km/h<input type="number" id="z-min" min="0.8" max="16" step="0.1"></label>
+      <label>Velocità massima km/h<input type="number" id="z-max" min="0.8" max="16" step="0.1"></label>
+      <label>Pendenza %<input type="number" id="z-incl" min="0.5" max="10" step="0.5"></label>
+      <label>Durata min (0 = libera)<input type="number" id="z-dur" min="0" max="300" step="1"></label>
+    </div>
+    <p class="note" id="z-err" hidden></p>
+    <button class="btn-primary" id="z-go" style="width:100%"><svg class="i"><use href="#i-play"/></svg>Prepara la corsa</button>
+  </div>
+  <div id="zone-run" hidden>
+    <div class="run-head">
+      <div style="min-width:0"><div class="eyebrow">Mantieni zona</div><h2 id="zr-title"></h2></div>
+      <div class="run-head-r">
+        <button class="hrbtn" data-hr aria-label="Collega fascia cardio"></button>
+        <span class="pill" id="zr-state">Pronto</span>
+        <button class="btn-ghost btn-sm" id="zr-back"><svg class="i"><use href="#i-back"/></svg>Esci</button>
+      </div>
+    </div>
+    <div class="run-grid">
+      <div class="stage">
+        <div class="seglabel"><span class="zdot" id="zr-zdot"></span><span id="zr-target">—</span></div>
+        <div style="display:grid;gap:12px;align-self:center;min-width:0">
+          <div class="zhr"><span class="bpm" id="zr-bpm">—</span><span class="countsub">bpm</span></div>
+          <div class="zband" aria-hidden="true"><div class="tgt" id="zr-tgt"></div><div class="cur" id="zr-cur"></div></div>
+          <div class="zmsg" id="zr-msg" aria-live="polite">—</div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="v" id="zr-kmh">—</div><div class="u">km/h</div></div>
+          <div class="tile"><div class="v" id="zr-pace">—</div><div class="u">min/km</div></div>
+          <div class="tile"><div class="v" id="zr-incl">—</div><div class="u">% pendenza</div></div>
+        </div>
+        <div class="adj">
+          <div class="grp"><button data-zadj="kmh:-0.5" aria-label="Velocità meno 0,5">−</button><span>Velocità</span><button data-zadj="kmh:0.5" aria-label="Velocità più 0,5">+</button></div>
+          <div class="grp"><button data-zadj="incl:-0.5" aria-label="Inclinazione meno 0,5">−</button><span>Pendenza</span><button data-zadj="incl:0.5" aria-label="Inclinazione più 0,5">+</button></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="stats">
+          <div class="stat"><div class="v" id="zr-time">0:00</div><div class="u" id="zr-time-u">Tempo</div></div>
+          <div class="stat"><div class="v" id="zr-dist">0,00</div><div class="u">km percorsi</div></div>
+          <div class="stat"><div class="v" id="zr-inzone">—</div><div class="u">Tempo in zona</div></div>
+          <div class="stat"><div class="v" id="zr-avg">—</div><div class="u">FC media</div></div>
+        </div>
+        <div class="transport" style="grid-template-columns: 2.2fr 1fr">
+          <button class="btn-primary go" id="zr-start"><svg class="i"><use href="#i-play"/></svg><span>Avvia</span></button>
+          <button class="btn-stop sk" id="zr-stop" aria-label="Stop nastro"><svg class="i"><use href="#i-stop"/></svg></button>
+        </div>
+        <p class="hint run-hint" style="margin:0">Nastro acceso e tasto iFit premuto prima di avviare. Puoi correggere a mano con ±: l'app riparte da lì. Se la fascia non manda battiti, la velocità resta ferma.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= STORICO ================= -->
 <section id="view-history" hidden>
   <div class="card">
-    <div class="card-h"><div><div class="eyebrow">Registro · sincronizzato</div><h2>Allenamenti fatti</h2></div></div>
+    <div class="card-h"><div><div class="eyebrow" id="hist-sync">Registro · sincronizzato</div><h2>Allenamenti fatti</h2></div></div>
     <div class="hstats" id="h-stats"></div>
     <div class="hlist" id="h-list"><div class="empty">Caricamento…</div></div>
     <p class="hint">Ogni sessione di almeno 1 minuto si registra da sola: viene salvata ogni minuto mentre corri e alla fine, quando premi Stop o esci.</p>
@@ -589,7 +675,7 @@ const sendKmh = (kmh, incl) => playRaw(kmhToRaw(kmh), inclToRaw(incl));
 // ---------------- tab ----------------
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-  ["workouts", "history", "manual", "test"].forEach((v) => { $("view-" + v).hidden = v !== b.dataset.view; });
+  ["workouts", "zone", "history", "manual", "test"].forEach((v) => { $("view-" + v).hidden = v !== b.dataset.view; });
 }));
 $("volume").addEventListener("input", (e) => { $("vol-out").textContent = e.target.value + "%"; });
 
@@ -748,6 +834,58 @@ $("wlist").addEventListener("click", async (e) => {
   }
 });
 function showDbNote(t) { $("db-note").textContent = t; $("db-note").hidden = !t; }
+// archivio su questo dispositivo (fuori da Claude): stessa interfaccia minima del db condiviso
+function localDb() {
+  try { localStorage.setItem("pf630:t", "1"); localStorage.removeItem("pf630:t"); } catch (e) { return null; }
+  const K = "pf630:", subs = {};
+  const read = (c) => { try { return JSON.parse(localStorage.getItem(K + c) || "{}"); } catch (e) { return {}; } };
+  const snap = (c) => { const o = read(c); return { docs: Object.keys(o).map((id) => ({ id, data: () => o[id] })), metadata: { fromCache: false } }; };
+  const write = (c, o) => { localStorage.setItem(K + c, JSON.stringify(o)); (subs[c] || []).forEach((f) => f(snap(c))); };
+  return { local: true, collection: (c) => ({
+    onSnapshot: (ok) => { (subs[c] = subs[c] || []).push(ok); setTimeout(() => ok(snap(c)), 0); return () => {}; },
+    doc: (id) => {
+      id = id || "l-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      return { id, set: async (data) => { const o = read(c); o[id] = data; write(c, o); },
+        delete: async () => { const o = read(c); delete o[id]; write(c, o); } };
+    } }) };
+}
+function bkMsg(t) { $("bk-msg").textContent = t; }
+$("bk-exp").addEventListener("click", async () => {
+  const data = { app: "controller-proform-630", v: 1, exportedAt: Date.now(),
+    workouts: workouts.map((w) => ({ id: w.id, ...wBody(w, w.folder) })),
+    folders: folders.map((f) => ({ id: f.id, name: f.name, createdAt: f.createdAt })),
+    sessions: sessions.map((s) => ({ ...s })) };
+  const name = `proform630-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const json = JSON.stringify(data), blob = new Blob([json], { type: "application/json" });
+  if (window.claude) {   // dentro Claude: salvataggio tramite il visualizzatore
+    try {
+      const dl = await window.claude.use("downloads");
+      if (dl) { await dl.save({ filename: name, data: json }); bkMsg(`Salvato ${name}`); return; }
+    } catch (e) { bkMsg("Salvataggio annullato o non riuscito."); return; }
+  }
+  try {
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); bkMsg("Backup pronto."); return; }
+  } catch (e) { if (e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  bkMsg(`Scaricato ${name}`);
+});
+$("bk-imp").addEventListener("click", () => $("bk-file").click());
+$("bk-file").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (!db) { bkMsg("Qui non è possibile salvare."); return; }
+  try {
+    const d = JSON.parse(await f.text()); let n = 0;
+    for (const [c, arr] of [["folders", d.folders], ["workouts", d.workouts], ["sessions", d.sessions]]) {
+      for (const x of Array.isArray(arr) ? arr : []) {
+        if (!x || !x.id) continue;
+        const { id, ...body } = x; await db.collection(c).doc(String(id)).set(body); n++;
+      }
+    }
+    bkMsg(`Importati ${n} elementi.`); log(`Importati ${n} elementi dal backup.`);
+  } catch (err) { bkMsg("File non valido: " + (err.message || err.code)); }
+});
 function normalize(id, d) {
   return { id, name: String(d.name || ""), folder: String(d.folder || ""), updatedAt: d.updatedAt || 0,
     segments: (Array.isArray(d.segments) ? d.segments : []).map((s) => ({
@@ -757,6 +895,8 @@ function normalize(id, d) {
   const timer = setTimeout(() => { if (!loaded) showDbNote("Gli allenamenti salvati non sono ancora raggiungibili. Riprova tra poco o controlla la connessione."); }, 10000);
   for (let t = 0; t < 30 && !window.claude; t++) await new Promise((r) => setTimeout(r, 100));
   try { db = window.claude ? await window.claude.use("db") : null; } catch (e) { db = null; }
+  if (!db) db = localDb();
+  if (db && db.local) { $("lib-sync").textContent = "Libreria · salvata su questo dispositivo"; $("hist-sync").textContent = "Registro · salvato su questo dispositivo"; }
   if (!db) {
     clearTimeout(timer); loaded = true;
     showDbNote("Salvataggio online non disponibile qui: gli allenamenti creati restano solo finché la pagina è aperta.");
@@ -831,7 +971,7 @@ $("folder-tools").addEventListener("click", async (e) => {
 const normSession = (id, d) => ({ id, name: String(d.name || "Allenamento"), workoutId: String(d.workoutId || ""),
   startedAt: Number(d.startedAt) || 0, movingSec: Number(d.movingSec) || 0, distKm: Number(d.distKm) || 0,
   progress: Number(d.progress) || 0, completed: !!d.completed, effort: Number(d.effort) || 100,
-  avgHr: Number(d.avgHr) || 0, maxHr: Number(d.maxHr) || 0 });
+  avgHr: Number(d.avgHr) || 0, maxHr: Number(d.maxHr) || 0, inZone: Number(d.inZone) || 0 });
 function renderHistory() {
   const list = [...sessions].sort((a, b) => b.startedAt - a.startedAt);
   const now = new Date(), wd = (now.getDay() + 6) % 7;
@@ -853,7 +993,8 @@ function renderHistory() {
           <span class="chip"><span class="num">${s.distKm.toFixed(2).replace(".", ",")}</span> km</span>
           <span class="chip"><span class="num">${pace}</span> /km</span>
           ${s.effort !== 100 ? `<span class="chip">intensità <span class="num">${s.effort}%</span></span>` : ""}
-          ${s.avgHr ? `<span class="chip"><span style="color:var(--stop)">♥</span> <span class="num">${s.avgHr}</span> medio · max <span class="num">${s.maxHr}</span></span>` : ""}</div></div>
+          ${s.avgHr ? `<span class="chip"><span style="color:var(--stop)">♥</span> <span class="num">${s.avgHr}</span> medio · max <span class="num">${s.maxHr}</span></span>` : ""}
+          ${s.inZone ? `<span class="chip">in zona <span class="num">${s.inZone}%</span></span>` : ""}</div></div>
       <div class="hside"><span class="pill ${s.completed ? "live" : ""}">${s.completed ? "Completato" : "Parziale " + Math.round(s.progress * 100) + "%"}</span>
         <button class="btn-icon btn-ghost" data-hdel aria-label="Elimina sessione">${icon("trash")}</button></div>
     </div>`;
@@ -877,7 +1018,7 @@ function saveSession(completed) {
   const tot = totalSec(run.w.segments), id = run.sessionId;
   const body = { workoutId: run.w.id || "", name: run.w.name || "Allenamento", startedAt: run.startedAt || Date.now(), endedAt: Date.now(),
     movingSec: Math.round(run.moving), distKm: Math.round(run.dist * 1000) / 1000, plannedSec: tot,
-    progress: tot ? Math.round(Math.min(1, run.elapsed / tot) * 1000) / 1000 : 0, completed: !!completed, effort: Math.round(run.effort * 100),
+    progress: tot ? Math.round(Math.min(1, run.elapsed / tot) * 1000) / 1000 : 0, completed: !!(completed || run.done), effort: Math.round(run.effort * 100),
     avgHr: run.hrSec > 30 ? Math.round(run.hrSum / run.hrSec) : 0, maxHr: run.hrMax || 0 };
   saveChain = saveChain.then(async () => {   // una scrittura alla volta
     try { if (db) await db.collection("sessions").doc(id).set(body); else { sessions = [...sessions.filter((x) => x.id !== id), normSession(id, body)]; renderHistory(); } }
@@ -994,7 +1135,7 @@ function sendCurrent() {
 }
 function openRun(w) {
   stopRun(false);
-  Object.assign(run, { w, running: false, paused: false, elapsed: 0, moving: 0, dist: 0, effort: 1, idx: 0, adjK: 0, adjI: 0, startedAt: 0, sessionId: null, lastSaveMin: 0, hrSum: 0, hrSec: 0, hrMax: 0 });
+  Object.assign(run, { w, running: false, paused: false, elapsed: 0, moving: 0, dist: 0, effort: 1, idx: 0, adjK: 0, adjI: 0, startedAt: 0, sessionId: null, lastSaveMin: 0, hrSum: 0, hrSec: 0, hrMax: 0, done: false });
   $("run-title").textContent = w.name || "Allenamento"; show("run"); renderRun();
 }
 async function wakeLock() { try { if ("wakeLock" in navigator) run.wake = await navigator.wakeLock.request("screen"); } catch (e) { run.wake = null; } }
@@ -1021,7 +1162,7 @@ function startRun() {
 function finishRun() {
   clearInterval(run.timer); clearTimeout(run.resend); run.running = false; run.paused = false;
   playRaw(PAUSE_RAW, inclToRaw(0.5)); try { run.wake && run.wake.release(); } catch (e) {}
-  saveSession(true);
+  run.done = true; saveSession(true);
   renderRun(); setPill("Completato", "live");
 }
 function stopRun(sendStop) {
@@ -1060,7 +1201,7 @@ function renderRun() {
   const label = !run.running ? (run.elapsed > 0 && run.elapsed < tot ? "Riprendi" : "Avvia") : run.paused ? "Riprendi" : "Pausa";
   $("run-start").innerHTML = icon(run.running && !run.paused ? "pause" : "play") + `<span>${label}</span>`;
 }
-$("run-start").addEventListener("click", () => { if (!run.running && run.elapsed >= totalSec(run.w.segments)) { run.elapsed = 0; run.moving = 0; run.dist = 0; run.startedAt = 0; run.sessionId = null; run.lastSaveMin = 0; run.hrSum = 0; run.hrSec = 0; run.hrMax = 0; } startRun(); });
+$("run-start").addEventListener("click", () => { if (!run.running && run.elapsed >= totalSec(run.w.segments)) { run.elapsed = 0; run.moving = 0; run.dist = 0; run.startedAt = 0; run.sessionId = null; run.lastSaveMin = 0; run.hrSum = 0; run.hrSec = 0; run.hrMax = 0; run.done = false; } startRun(); });
 $("run-stop").addEventListener("click", () => { stopRun(true); renderRun(); setPill("Fermato", ""); });
 $("run-back").addEventListener("click", () => { stopRun(true); run.w = null; show("list"); });
 function jump(k) {
@@ -1133,6 +1274,152 @@ async function hrToggle() {
 document.querySelectorAll("[data-hr]").forEach((b) => b.addEventListener("click", hrToggle));
 setInterval(renderHr, 2000);
 renderHr();
+
+// ---------------- mantieni zona: la velocità segue il battito ----------------
+const HRZ = [[50, 60], [60, 70], [70, 80], [80, 90], [90, 100]];   // % della FC max
+const ZKEY = "pf630:zone", Z_UP = 45, Z_DOWN = 30, Z_WARM = 120;
+const zs = { fcmax: 190, z: 2, lo: 0, hi: 0, kmh: 7, min: 5, max: 11, incl: 1, dur: 40 };
+try { Object.assign(zs, JSON.parse(localStorage.getItem(ZKEY) || "{}")); } catch (e) {}
+const zRange = (z, fc) => [Math.round(fc * HRZ[z - 1][0] / 100), Math.round(fc * HRZ[z - 1][1] / 100)];
+if (!zs.lo || !zs.hi) [zs.lo, zs.hi] = zRange(zs.z || 2, zs.fcmax);
+function zSave() { try { localStorage.setItem(ZKEY, JSON.stringify(zs)); } catch (e) {} }
+function zRenderSetup() {
+  $("z-btns").innerHTML = HRZ.map((_, k) => { const [a, b] = zRange(k + 1, zs.fcmax);
+    return `<button data-z="${k + 1}" aria-pressed="${zs.z === k + 1}" style="--zc:var(--z${k + 1})"><b>Z${k + 1}</b><small>${a}–${b}</small></button>`; }).join("");
+  ["fcmax", "lo", "hi", "kmh", "min", "max", "incl", "dur"].forEach((f) => { const el = $("z-" + f); if (document.activeElement !== el) el.value = zs[f]; });
+}
+$("z-btns").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-z]"); if (!b) return;
+  zs.z = Number(b.dataset.z); [zs.lo, zs.hi] = zRange(zs.z, zs.fcmax); zSave(); zRenderSetup();
+});
+document.querySelectorAll(".zfields input").forEach((el) => el.addEventListener("input", () => {
+  const f = el.id.slice(2), v = Number(String(el.value).replace(",", "."));
+  if (!(v >= 0) || el.value === "") return;
+  zs[f] = v;
+  if (f === "fcmax" && zs.z && v >= 120) [zs.lo, zs.hi] = zRange(zs.z, v);
+  if (f === "lo" || f === "hi") zs.z = 0;   // fascia personalizzata
+  zSave(); zRenderSetup();
+}));
+zRenderSetup();
+
+const zr = { running: false, paused: false, elapsed: 0, dist: 0, kmh: 0, incl: 1, lastAdj: 0, dir: 0, inZone: 0,
+  hrSum: 0, hrSec: 0, hrMax: 0, startedAt: 0, sessionId: null, lastSaveMin: 0, done: false, timer: null, resend: null, last: 0 };
+const hrLive = () => hr.state === "on" && hr.bpm > 0 && Date.now() - hr.last < 5000;
+const zLabel = () => (zs.z ? `Z${zs.z} · ` : "") + `${zs.lo}–${zs.hi} bpm`;
+function zShow(on) { $("zone-setup").hidden = on; $("zone-run").hidden = !on; document.body.classList.toggle("running-mode", on); window.scrollTo(0, 0); }
+$("z-go").addEventListener("click", () => {
+  const err = !(zs.lo >= 60 && zs.hi > zs.lo) ? "Controlla i battiti: il massimo deve essere più alto del minimo."
+    : !(zs.min >= 0.8 && zs.max <= 16 && zs.min < zs.max) ? "Velocità minima e massima tra 0,8 e 16 km/h, con la minima più bassa della massima."
+    : !(zs.kmh >= zs.min && zs.kmh <= zs.max) ? "La velocità iniziale deve stare tra la minima e la massima." : "";
+  $("z-err").textContent = err; $("z-err").hidden = !err; if (err) return;
+  Object.assign(zr, { running: false, paused: false, elapsed: 0, dist: 0, kmh: Math.round(zs.kmh * 10) / 10, incl: clamp(zs.incl, 0.5, 10), lastAdj: 0, dir: 0,
+    inZone: 0, hrSum: 0, hrSec: 0, hrMax: 0, startedAt: 0, sessionId: null, lastSaveMin: 0, done: false });
+  $("zr-title").textContent = zs.z ? `Zona ${zs.z}` : "Zona personalizzata";
+  zShow(true); zRender();
+});
+function zSend() {
+  sendKmh(zr.kmh, zr.incl); clearTimeout(zr.resend);
+  zr.resend = setTimeout(() => { if (zr.running && !zr.paused) sendKmh(zr.kmh, zr.incl); }, 2500);   // ripetizione di sicurezza
+}
+function zSet(kmh) { const v = Math.round(clamp(kmh, zs.min, zs.max) * 10) / 10; if (v === zr.kmh) return; zr.kmh = v; zSend(); }
+function zTick() {
+  if (!zr.running || zr.paused) return;
+  const now = performance.now(), dt = Math.min(5, (now - zr.last) / 1000); zr.last = now;
+  zr.elapsed += dt; zr.dist += zr.kmh * dt / 3600;
+  const live = hrLive(), b = hr.bpm;
+  if (live) { zr.hrSum += b * dt; zr.hrSec += dt; zr.hrMax = Math.max(zr.hrMax, b); if (b >= zs.lo && b <= zs.hi) zr.inZone += dt; }
+  if (zr.elapsed >= 60 && Math.floor(zr.elapsed / 60) !== zr.lastSaveMin) { zr.lastSaveMin = Math.floor(zr.elapsed / 60); zSaveSession(false); }
+  if (zs.dur > 0 && zr.elapsed >= zs.dur * 60) { zFinish(); return; }
+  if (live) {
+    const since = zr.elapsed - zr.lastAdj; let d = 0;
+    if (b > zs.hi + 8 && since >= 15) d = -0.5;                       // molto sopra: rallenta subito di più
+    else if (b > zs.hi && since >= Z_DOWN) d = -0.3;
+    else if (b < zs.lo && zr.elapsed >= Z_WARM && since >= (zr.dir < 0 ? Z_DOWN : Z_UP)) d = 0.2;
+    if (d) { zSet(zr.kmh + d); zr.dir = Math.sign(d); zr.lastAdj = zr.elapsed; }
+  }
+  zRender();
+}
+function zMsg() {
+  if (!zr.running) return zr.done ? "Allenamento completato" : zr.elapsed > 0 ? "Fermo" : "Collega la fascia, poi premi Avvia";
+  if (zr.paused) return "In pausa";
+  if (!hrLive()) return "Nessun battito dalla fascia: velocità ferma";
+  const b = hr.bpm, since = zr.elapsed - zr.lastAdj;
+  if (b > zs.hi) return zr.kmh <= zs.min ? "Sopra zona, già alla velocità minima" : `Sopra zona: rallento tra ${Math.max(0, Math.ceil((b > zs.hi + 8 ? 15 : Z_DOWN) - since))} s`;
+  if (b < zs.lo) {
+    if (zr.kmh >= zs.max) return "Sotto zona, già alla velocità massima";
+    const wait = Math.max(Z_WARM - zr.elapsed, (zr.dir < 0 ? Z_DOWN : Z_UP) - since, 0);
+    return zr.elapsed < Z_WARM ? `Riscaldamento: accelero tra ${Math.ceil(wait)} s` : `Sotto zona: accelero tra ${Math.ceil(wait)} s`;
+  }
+  return "In zona: velocità ferma";
+}
+function zRender() {
+  const live = hrLive(), b = live ? hr.bpm : 0;
+  $("zr-target").textContent = zLabel();
+  $("zr-zdot").style.background = zs.z ? `var(--z${zs.z})` : "var(--accent)";
+  const el = $("zr-bpm"); el.textContent = live ? b : "—";
+  el.style.color = !live ? "var(--stage-ink)" : b > zs.hi ? "var(--stop)" : b < zs.lo ? "var(--z1)" : "var(--z2)";
+  const lo = zs.lo - 25, hi = zs.hi + 25, pos = (v) => clamp((v - lo) / (hi - lo) * 100, 0, 100);
+  $("zr-tgt").style.left = pos(zs.lo) + "%"; $("zr-tgt").style.width = (pos(zs.hi) - pos(zs.lo)) + "%";
+  $("zr-cur").style.left = `calc(${pos(b || lo)}% - 2px)`; $("zr-cur").hidden = !live;
+  $("zr-msg").textContent = zMsg();
+  $("zr-kmh").textContent = fmt1(zr.kmh); $("zr-pace").textContent = paceText(zr.kmh); $("zr-incl").textContent = fmt1(zr.incl);
+  $("zr-time").textContent = fmtTime(zr.elapsed);
+  $("zr-time-u").textContent = zs.dur > 0 ? `Tempo · restano ${fmtTime(zs.dur * 60 - zr.elapsed)}` : "Tempo";
+  $("zr-dist").textContent = zr.dist.toFixed(2).replace(".", ",");
+  $("zr-inzone").textContent = zr.hrSec > 5 ? Math.round(zr.inZone / zr.hrSec * 100) + "%" : "—";
+  $("zr-avg").textContent = zr.hrSec > 5 ? Math.round(zr.hrSum / zr.hrSec) : "—";
+  const p = $("zr-state");
+  const [t, c] = zr.running ? (zr.paused ? ["In pausa", "paused"] : ["In corso", "live"]) : zr.done ? ["Completato", "live"] : [zr.elapsed > 0 ? "Fermo" : "Pronto", ""];
+  p.textContent = t; p.className = "pill" + (c ? " " + c : "");
+  const label = !zr.running ? (zr.elapsed > 0 && !zr.done ? "Riprendi" : "Avvia") : zr.paused ? "Riprendi" : "Pausa";
+  $("zr-start").innerHTML = icon(zr.running && !zr.paused ? "pause" : "play") + `<span>${label}</span>`;
+}
+function zSaveSession(completed) {
+  if (zr.elapsed < 60) return;
+  if (completed) zr.done = true;
+  if (!zr.sessionId) zr.sessionId = "z-" + (zr.startedAt || Date.now()) + "-" + Math.random().toString(36).slice(2, 6);
+  const id = zr.sessionId, plan = zs.dur * 60;
+  const body = { workoutId: "zone", name: "Mantieni " + (zs.z ? "Z" + zs.z : `${zs.lo}–${zs.hi} bpm`), startedAt: zr.startedAt || Date.now(), endedAt: Date.now(),
+    movingSec: Math.round(zr.elapsed), distKm: Math.round(zr.dist * 1000) / 1000, plannedSec: plan,
+    progress: plan ? Math.round(Math.min(1, zr.elapsed / plan) * 1000) / 1000 : 1, completed: zr.done || !plan, effort: 100,
+    avgHr: zr.hrSec > 30 ? Math.round(zr.hrSum / zr.hrSec) : 0, maxHr: zr.hrMax || 0,
+    inZone: zr.hrSec > 30 ? Math.round(zr.inZone / zr.hrSec * 100) : 0 };
+  saveChain = saveChain.then(async () => {
+    try { if (db) await db.collection("sessions").doc(id).set(body); else { sessions = [...sessions.filter((x) => x.id !== id), normSession(id, body)]; renderHistory(); } }
+    catch (e) { log("Registrazione non riuscita: " + (e.message || e.code)); }
+  });
+}
+function zStop(sendStop) {
+  clearInterval(zr.timer); clearTimeout(zr.resend);
+  if (sendStop && zr.running) playRaw(STOP_RAW, STOP_RAW);
+  if (sendStop) zSaveSession(false);
+  zr.running = false; zr.paused = false; try { run.wake && run.wake.release(); } catch (e) {}
+}
+function zFinish() {
+  clearInterval(zr.timer); clearTimeout(zr.resend); zr.running = false; zr.paused = false;
+  playRaw(PAUSE_RAW, inclToRaw(0.5)); try { run.wake && run.wake.release(); } catch (e) {}
+  zSaveSession(true); zRender();
+}
+$("zr-start").addEventListener("click", () => {
+  if (!zr.running && zr.done) {   // dopo il termine riparte da zero
+    Object.assign(zr, { elapsed: 0, dist: 0, lastAdj: 0, dir: 0, inZone: 0, hrSum: 0, hrSec: 0, hrMax: 0, startedAt: 0, sessionId: null, lastSaveMin: 0, done: false, kmh: Math.round(zs.kmh * 10) / 10 });
+  }
+  if (!zr.running) { if (!zr.startedAt) zr.startedAt = Date.now(); zr.running = true; zr.paused = false; zr.last = performance.now(); zSend(); wakeLock();
+    clearInterval(zr.timer); zr.timer = setInterval(zTick, 1000); }
+  else if (zr.paused) { zr.paused = false; zr.last = performance.now(); zSend(); }
+  else { zr.paused = true; clearTimeout(zr.resend); playRaw(PAUSE_RAW, inclToRaw(zr.incl)); }
+  zRender();
+});
+$("zr-stop").addEventListener("click", () => { zStop(true); zRender(); });
+$("zr-back").addEventListener("click", () => { zStop(true); zShow(false); });
+document.querySelectorAll("[data-zadj]").forEach((b) => b.addEventListener("click", () => {
+  const [f, d] = b.dataset.zadj.split(":");
+  if (f === "kmh") { zr.kmh = Math.round(clamp(zr.kmh + Number(d), 0.8, 16) * 10) / 10; zr.lastAdj = zr.elapsed; zr.dir = Math.sign(Number(d)); }
+  else zr.incl = clamp(zr.incl + Number(d), 0.5, 10);
+  if (zr.running && !zr.paused) zSend();
+  zRender();
+}));
+setInterval(() => { if (!$("zone-run").hidden && (!zr.running || zr.paused)) zRender(); }, 2000);
 
 window.addEventListener("error", (e) => log(`ERRORE JS: ${e.message}`));
 window.addEventListener("unhandledrejection", (e) => log(`ERRORE: ${e.reason && e.reason.message ? e.reason.message : e.reason}`));
