@@ -1357,7 +1357,7 @@ async function hrAttach() {
   renderHr();
 }
 function onBatValue(e) { hr.bat = e.target.value.getUint8(0); renderHr(); }
-function onRscValue(e) { const v = e.target.value; if (v.byteLength >= 4) { hr.cad = v.getUint8(3); hr.cadLast = Date.now(); updRunHr(); } }
+function onRscValue(e) { const v = e.target.value; if (v.byteLength >= 4) { hr.cad = v.getUint8(3) * 2; /* RSC: passi per gamba, x2 = passi/min totali */ hr.cadLast = Date.now(); updRunHr(); } }
 const cadLive = () => hr.cad > 0 && Date.now() - hr.cadLast < 5000;
 const cadText = () => cadLive() ? String(hr.cad) : "—";
 function onHrLost() {
