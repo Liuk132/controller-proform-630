@@ -899,7 +899,7 @@ function localDb() {
     } }) };
 }
 function bkMsg(t) { $("bk-msg").textContent = t; }
-// al primo avvio fuori da Claude carica la libreria pubblicata accanto alla pagina (allenamenti.json), senza sovrascrivere nulla
+// fuori da Claude carica la libreria pubblicata accanto alla pagina (allenamenti.json): aggiunge i nuovi e aggiorna gli allenamenti modificati dopo la tua ultima modifica
 async function seedFromSite() {
   try {
     // "pf630:seeded" = versione della libreria già caricata. Si aggiungono solo gli elementi nuovi
@@ -911,7 +911,9 @@ async function seedFromSite() {
     for (const [c, arr] of [["folders", d.folders], ["workouts", d.workouts], ["sessions", d.sessions]]) {
       const have = JSON.parse(localStorage.getItem("pf630:" + c) || "{}");
       for (const x of Array.isArray(arr) ? arr : []) {
-        if (!x || !x.id || have[x.id] || (Number(x.since) || 1) <= seen) continue;
+        if (!x || !x.id) continue;
+        const old = have[x.id], newer = c === "workouts" && old && (Number(x.updatedAt) || 0) > (Number(old.updatedAt) || 0);
+        if (old ? !newer : (Number(x.since) || 1) <= seen) continue;   // aggiorna un allenamento solo se la libreria ha una versione più recente
         const { id, since, ...body } = x; await db.collection(c).doc(String(id)).set(body); n++;
       }
     }

@@ -289,7 +289,7 @@
                          "id":  "5k-s2-a",
                          "folder":  "f-luca",
                          "name":  "5K · S2 A",
-                         "updatedAt":  1797010000020,
+                         "updatedAt":  1797855501371,
                          "segments":  [
                                           {
                                               "label":  "Riscaldamento camminata",
@@ -300,7 +300,7 @@
                                           {
                                               "label":  "Corsa 1/6",
                                               "sec":  180,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -312,7 +312,7 @@
                                           {
                                               "label":  "Corsa 2/6",
                                               "sec":  180,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -324,7 +324,7 @@
                                           {
                                               "label":  "Corsa 3/6",
                                               "sec":  180,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -336,7 +336,7 @@
                                           {
                                               "label":  "Corsa 4/6",
                                               "sec":  180,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -348,7 +348,7 @@
                                           {
                                               "label":  "Corsa 5/6",
                                               "sec":  180,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -360,7 +360,7 @@
                                           {
                                               "label":  "Corsa 6/6",
                                               "sec":  180,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -375,7 +375,7 @@
                          "id":  "5k-s2-b",
                          "folder":  "f-luca",
                          "name":  "5K · S2 B",
-                         "updatedAt":  1797010000021,
+                         "updatedAt":  1797855575695,
                          "segments":  [
                                           {
                                               "label":  "Riscaldamento camminata",
@@ -386,7 +386,7 @@
                                           {
                                               "label":  "Corsa 1/5",
                                               "sec":  240,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -398,7 +398,7 @@
                                           {
                                               "label":  "Corsa 2/5",
                                               "sec":  240,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -410,7 +410,7 @@
                                           {
                                               "label":  "Corsa 3/5",
                                               "sec":  240,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -422,7 +422,7 @@
                                           {
                                               "label":  "Corsa 4/5",
                                               "sec":  240,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -434,7 +434,7 @@
                                           {
                                               "label":  "Corsa 5/5",
                                               "sec":  240,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -449,7 +449,7 @@
                          "id":  "5k-s2-c",
                          "folder":  "f-luca",
                          "name":  "5K · S2 C (lungo)",
-                         "updatedAt":  1797010000022,
+                         "updatedAt":  1797855575695,
                          "segments":  [
                                           {
                                               "label":  "Riscaldamento camminata",
@@ -460,7 +460,7 @@
                                           {
                                               "label":  "Corsa 1/4",
                                               "sec":  300,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -472,7 +472,7 @@
                                           {
                                               "label":  "Corsa 2/4",
                                               "sec":  300,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -484,7 +484,7 @@
                                           {
                                               "label":  "Corsa 3/4",
                                               "sec":  300,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -496,7 +496,7 @@
                                           {
                                               "label":  "Corsa 4/4",
                                               "sec":  300,
-                                              "kmh":  8,
+                                              "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
@@ -2176,5 +2176,5 @@
                          "effort":  100
                      }
                  ],
-    "seed":  2
+    "seed":  3
 }
