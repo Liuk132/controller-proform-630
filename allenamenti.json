@@ -461,7 +461,7 @@
                          "id":  "5k-s2-c",
                          "folder":  "f-luca",
                          "name":  "5K · S2 C (lungo)",
-                         "updatedAt":  1797855575695,
+                         "updatedAt":  1798499395289,
                          "segments":  [
                                           {
                                               "label":  "Riscaldamento camminata",
@@ -477,7 +477,7 @@
                                           },
                                           {
                                               "label":  "Camminata",
-                                              "sec":  90,
+                                              "sec":  120,
                                               "kmh":  5.5,
                                               "incl":  1
                                           },
@@ -489,7 +489,7 @@
                                           },
                                           {
                                               "label":  "Camminata",
-                                              "sec":  90,
+                                              "sec":  120,
                                               "kmh":  5.5,
                                               "incl":  1
                                           },
@@ -501,7 +501,7 @@
                                           },
                                           {
                                               "label":  "Camminata",
-                                              "sec":  90,
+                                              "sec":  120,
                                               "kmh":  5.5,
                                               "incl":  1
                                           },
@@ -2188,5 +2188,5 @@
                          "effort":  100
                      }
                  ],
-    "seed":  4
+    "seed":  5
 }
