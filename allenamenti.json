@@ -523,7 +523,7 @@
                          "id":  "5k-s3-a",
                          "folder":  "f-luca",
                          "name":  "5K · S3 A",
-                         "updatedAt":  1797010000030,
+                         "updatedAt":  1798672174751,
                          "segments":  [
                                           {
                                               "label":  "Riscaldamento camminata",
@@ -533,43 +533,43 @@
                                           },
                                           {
                                               "label":  "Corsa 1/4",
-                                              "sec":  360,
+                                              "sec":  300,
                                               "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
                                               "label":  "Camminata",
-                                              "sec":  90,
+                                              "sec":  150,
                                               "kmh":  5.5,
                                               "incl":  1
                                           },
                                           {
                                               "label":  "Corsa 2/4",
-                                              "sec":  360,
+                                              "sec":  300,
                                               "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
                                               "label":  "Camminata",
-                                              "sec":  90,
+                                              "sec":  150,
                                               "kmh":  5.5,
                                               "incl":  1
                                           },
                                           {
                                               "label":  "Corsa 3/4",
-                                              "sec":  360,
+                                              "sec":  300,
                                               "kmh":  7.5,
                                               "incl":  1
                                           },
                                           {
                                               "label":  "Camminata",
-                                              "sec":  90,
+                                              "sec":  150,
                                               "kmh":  5.5,
                                               "incl":  1
                                           },
                                           {
                                               "label":  "Corsa 4/4",
-                                              "sec":  360,
+                                              "sec":  300,
                                               "kmh":  7.5,
                                               "incl":  1
                                           },
@@ -2188,5 +2188,5 @@
                          "effort":  100
                      }
                  ],
-    "seed":  5
+    "seed":  6
 }
